@@ -70,6 +70,7 @@ export function ThemeProvider({ children }) {
           )
         })
         .catch(() => {})
+      transition.finished.catch(() => {})
       return
     }
 

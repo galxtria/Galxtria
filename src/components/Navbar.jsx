@@ -3,6 +3,7 @@ import { useLang } from '../LanguageContext.jsx'
 import { useTheme } from '../ThemeContext.jsx'
 import { safeTrack } from '../utils/helpers.js'
 import { LangToggle } from './chrome.jsx'
+import { Magnetic } from './primitives.jsx'
 
 export function Navbar({ loaded }) {
   const [active, setActive] = useState('work')
@@ -131,12 +132,14 @@ export function Navbar({ loaded }) {
                 </svg>
               )}
             </button>
-            <button
-              onClick={() => go('contact')}
-              className="btn-shine hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black px-4 py-2 text-[12px] font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-200"
-            >
-              {t('nav_talk')} <span aria-hidden>↗</span>
-            </button>
+            <Magnetic>
+              <button
+                onClick={() => go('contact')}
+                className="btn-shine hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black px-4 py-2 text-[12px] font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+              >
+                {t('nav_talk')} <span aria-hidden>↗</span>
+              </button>
+            </Magnetic>
             <button
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}

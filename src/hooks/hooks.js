@@ -70,6 +70,19 @@ export function useScrollFx() {
           el.style.transform = `translateY(${(c * -6).toFixed(2)}%)`
         })
       }
+      const hero = document.getElementById('home')
+      if (hero && !mobile) {
+        const hr = hero.getBoundingClientRect()
+        const hp = Math.max(0, Math.min(1, -hr.top / (hr.height || 1)))
+        document.querySelectorAll('[data-hero-depth]').forEach((el) => {
+          const factor = el.getAttribute('data-hero-depth') === 'title' ? 30 : 12
+          el.style.transform = `translate3d(0, ${(hp * factor).toFixed(2)}px, 0)`
+        })
+      } else {
+        document.querySelectorAll('[data-hero-depth]').forEach((el) => {
+          el.style.transform = ''
+        })
+      }
       document.querySelectorAll('[data-timeline]').forEach((col) => {
         const bar = col.querySelector('.timeline-progress')
         if (!bar) return

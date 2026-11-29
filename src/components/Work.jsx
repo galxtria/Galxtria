@@ -1,11 +1,40 @@
-import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal, flushSync } from 'react-dom'
 import { useLang, localize, fill } from '../LanguageContext.jsx'
 import { PROJECTS } from '../data/portfolio.js'
 import { matchesTechFilter, safeTrack } from '../utils/helpers.js'
 import { useReveal } from '../hooks/hooks.js'
-import { Thumbnail, Tilt } from './primitives.jsx'
+import { Magnetic, Thumbnail, Tilt } from './primitives.jsx'
 import { ProjectModal, Lightbox } from './ProjectModal.jsx'
+
+function CaseCursor({ label, x: startX = 0, y: startY = 0 }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    let raf = 0
+    let x = startX
+    let y = startY
+    const apply = () => {
+      raf = 0
+      if (ref.current) ref.current.style.transform = `translate3d(${x + 14}px, ${y + 14}px, 0)`
+    }
+    apply()
+    const move = (e) => {
+      x = e.clientX
+      y = e.clientY
+      if (!raf) raf = requestAnimationFrame(apply)
+    }
+    window.addEventListener('mousemove', move, { passive: true })
+    return () => {
+      window.removeEventListener('mousemove', move)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [startX, startY])
+  return (
+    <span ref={ref} className="case-cursor" aria-hidden>
+      {label} <span aria-hidden>↗</span>
+    </span>
+  )
+}
 
 export function Work() {
   const ref = useReveal(0.08)
@@ -15,6 +44,9 @@ export function Work() {
   const [zoomed, setZoomed] = useState(false)
   const [filter, setFilter] = useState('all')
   const [techFilter, setTechFilter] = useState(null)
+  const [instantModal, setInstantModal] = useState(false)
+  const [cursorOn, setCursorOn] = useState(false)
+  const [cursorPoint, setCursorPoint] = useState({ x: 0, y: 0 })
   const total = PROJECTS.length
 
   useEffect(() => {
@@ -35,6 +67,84 @@ export function Work() {
     filter === 'all' ? PROJECTS.map((p, i) => ({ p, i })) : PROJECTS.map((p, i) => ({ p, i })).filter(({ p }) => p.category.en === filter)
   const visible = techFilter ? byCategory.filter(({ p }) => matchesTechFilter(p, techFilter)) : byCategory
   const filterLabel = (f) => (f === 'all' ? t('filter_all') : L(PROJECTS.find((p) => p.category.en === f).category))
+
+  const reduceMotion = () => {
+    try {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    } catch {
+      return false
+    }
+  }
+
+  const openProject = (i, e) => {
+    const shot = e?.currentTarget?.querySelector('[data-project-shot]')
+    setCursorOn(false)
+    if (!shot || !document.startViewTransition || reduceMotion()) {
+      setActive(i)
+      return
+    }
+    const figure = e?.currentTarget?.closest('figure')
+    if (figure) {
+      figure.style.transition = 'none'
+      figure.style.transform = 'none'
+    }
+    shot.style.viewTransitionName = 'project-hero'
+    setInstantModal(true)
+    document.documentElement.classList.add('vt-project')
+    let vt
+    try {
+      vt = document.startViewTransition(() => {
+        shot.style.viewTransitionName = ''
+        flushSync(() => setActive(i))
+      })
+    } catch {
+      shot.style.viewTransitionName = ''
+      document.documentElement.classList.remove('vt-project')
+      setInstantModal(false)
+      setActive(i)
+      return
+    }
+    vt.ready?.catch?.(() => {})
+    vt.finished
+      .catch(() => {})
+      .finally(() => {
+        shot.style.viewTransitionName = ''
+        document.documentElement.classList.remove('vt-project')
+      })
+  }
+
+  const closeProject = () => {
+    if (active === null) return
+    setCursorOn(false)
+    const card = document.querySelector(`[data-project-index="${active}"] [data-project-shot]`)
+    if (!card || !document.startViewTransition || reduceMotion()) {
+      setActive(null)
+      setInstantModal(false)
+      return
+    }
+    card.style.viewTransitionName = 'project-hero'
+    document.documentElement.classList.add('vt-project')
+    let vt
+    try {
+      vt = document.startViewTransition(() => {
+        flushSync(() => setActive(null))
+      })
+    } catch {
+      card.style.viewTransitionName = ''
+      document.documentElement.classList.remove('vt-project')
+      setActive(null)
+      setInstantModal(false)
+      return
+    }
+    vt.ready?.catch?.(() => {})
+    vt.finished
+      .catch(() => {})
+      .finally(() => {
+        card.style.viewTransitionName = ''
+        setInstantModal(false)
+        document.documentElement.classList.remove('vt-project')
+      })
+  }
 
   return (
     <section id="work" ref={ref} className="relative w-full scroll-mt-16 bg-white dark:bg-[#0b0b0d]">
@@ -107,6 +217,7 @@ export function Work() {
               <article
                 key={`${filter}-${techFilter || 'all-tech'}-${p.title}`}
                 data-reveal={flip ? 'right' : 'left'}
+                data-project-index={i}
                 className="group grid items-center gap-6 border-t border-black/10 py-10 last:border-b dark:border-white/10 md:grid-cols-2 md:gap-10 md:py-12"
               >
                 <div className={`min-w-0 ${flip ? 'md:order-2' : ''}`}>
@@ -167,25 +278,33 @@ export function Work() {
                   </div>
 
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <a
-                      href={p.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => safeTrack('github_click', { project: p.short, source: 'card' })}
-                      className="btn-shine inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[12px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
-                    >
-                      {t('btn_github')} <span aria-hidden>↗</span>
-                    </a>
+                    <Magnetic>
+                      <span className="inline-flex">
+                        <a
+                          href={p.github}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => safeTrack('github_click', { project: p.short, source: 'card' })}
+                          className="btn-shine inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[12px] font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+                        >
+                          {t('btn_github')} <span aria-hidden>↗</span>
+                        </a>
+                      </span>
+                    </Magnetic>
                     {p.demo && (
-                      <a
-                        href={p.demo}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => safeTrack('demo_click', { project: p.short, source: 'card' })}
-                        className="inline-flex items-center gap-2 rounded-full border border-black/15 px-5 py-2.5 text-[12px] font-semibold text-black/70 transition-all hover:-translate-y-0.5 hover:border-black hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white dark:hover:text-white"
-                      >
-                        {t('btn_demo')} <span aria-hidden>↗</span>
-                      </a>
+                      <Magnetic>
+                        <span className="inline-flex">
+                          <a
+                            href={p.demo}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => safeTrack('demo_click', { project: p.short, source: 'card' })}
+                            className="inline-flex items-center gap-2 rounded-full border border-black/15 px-5 py-2.5 text-[12px] font-semibold text-black/70 transition-all hover:-translate-y-0.5 hover:border-black hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white dark:hover:text-white"
+                          >
+                            {t('btn_demo')} <span aria-hidden>↗</span>
+                          </a>
+                        </span>
+                      </Magnetic>
                     )}
                   </div>
                 </div>
@@ -202,13 +321,21 @@ export function Work() {
                     <span aria-hidden className="w-10" />
                   </div>
                   <button
-                    onClick={() => setActive(i)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActive(i) }}
-                    title={t('view_details', { x: p.short })}
+                    data-project-open
+                    onClick={(e) => openProject(i, e)}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType !== 'mouse' || reduceMotion()) return
+                      setCursorPoint({ x: e.clientX, y: e.clientY })
+                      setCursorOn(true)
+                    }}
+                    onPointerLeave={() => setCursorOn(false)}
                     aria-label={t('view_details', { x: p.short })}
                     className="group/shot relative block w-full cursor-zoom-in text-left"
                   >
-                    <div className={`parallax-frame relative aspect-[16/9] overflow-hidden bg-gradient-to-br ${p.frame === 'phone' ? (p.tint || 'from-zinc-100 to-zinc-200') : 'from-zinc-100 to-zinc-200'} dark:from-white/10 dark:to-white/5`}>
+                    <div
+                      data-project-shot
+                      className={`parallax-frame relative aspect-[16/9] overflow-hidden bg-gradient-to-br ${p.frame === 'phone' ? (p.tint || 'from-zinc-100 to-zinc-200') : 'from-zinc-100 to-zinc-200'} dark:from-white/10 dark:to-white/5`}
+                    >
                       <span className="block h-full w-full transition-transform duration-500 group-hover/shot:scale-[1.03]">
                         <Thumbnail p={p} zoom={false} vivid={false} fill imgClass="parallax-img" fit={p.frame === 'phone' ? 'object-contain' : 'object-cover object-top'} />
                       </span>
@@ -237,17 +364,20 @@ export function Work() {
             p={PROJECTS[active]}
             index={active}
             total={total}
-            onClose={() => setActive(null)}
+            onClose={closeProject}
             onZoom={() => setZoomed(true)}
             onPrev={() => setActive((a) => (a - 1 + total) % total)}
             onNext={() => setActive((a) => (a + 1) % total)}
             paused={zoomed}
+            instant={instantModal}
           />,
           document.body
         )}
       {zoomed &&
         active !== null &&
         createPortal(<Lightbox p={PROJECTS[active]} onClose={() => setZoomed(false)} />, document.body)}
+      {cursorOn &&
+        createPortal(<CaseCursor label={t('case_cursor')} x={cursorPoint.x} y={cursorPoint.y} />, document.body)}
     </section>
   )
 }

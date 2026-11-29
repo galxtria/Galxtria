@@ -4,6 +4,7 @@ import { useLang } from '../LanguageContext.jsx'
 import { SOCIALS } from '../data/portfolio.js'
 import { SocialPill } from './Social.jsx'
 import { CvPreviewModal } from './CvModal.jsx'
+import { Magnetic } from './primitives.jsx'
 
 export function PortraitReveal({ onActiveChange }) {
   const { t } = useLang()
@@ -66,7 +67,7 @@ export function PortraitReveal({ onActiveChange }) {
           alt="Galxtria"
           draggable={false}
           onError={onFail}
-          className="col-start-1 row-start-1 block w-full brightness-105 md:h-full md:w-auto"
+          className="col-start-1 row-start-1 block w-full brightness-105 md:h-full md:w-auto lg:h-[70svh]"
         />
         {/* Lapisan atas: B&W, fade-out statis saat aktif (tanpa spotlight/tilt/zoom) */}
         <img
@@ -74,7 +75,7 @@ export function PortraitReveal({ onActiveChange }) {
           alt=""
           aria-hidden
           draggable={false}
-          className="reveal-gray col-start-1 row-start-1 block w-full grayscale brightness-[.94] md:h-full md:w-auto"
+          className="reveal-gray col-start-1 row-start-1 block w-full grayscale brightness-[.94] md:h-full md:w-auto lg:h-[70svh]"
         />
       </div>
       {/* Badge status mono muncul saat hover */}
@@ -91,7 +92,19 @@ export function PortraitReveal({ onActiveChange }) {
 export function Hero({ visible }) {
   const { t } = useLang()
   const [heroActive, setHeroActive] = useState(false)
+  const [autoPour, setAutoPour] = useState(false)
   const [cvOpen, setCvOpen] = useState(false)
+
+  useEffect(() => {
+    if (!visible) return
+    const start = setTimeout(() => setAutoPour(true), 450)
+    const end = setTimeout(() => setAutoPour(false), 1800)
+    return () => {
+      clearTimeout(start)
+      clearTimeout(end)
+    }
+  }, [visible])
+
   // Stagger wipe kiri → kanan untuk fill-pour (dipertajam 0–350ms)
   const letters = [
     { ch: 'G', cls: 'hl-outline', d: '0ms' },
@@ -103,16 +116,17 @@ export function Hero({ visible }) {
     { ch: 'I', cls: 'hl-solid', d: '300ms' },
     { ch: 'A', cls: 'hl-solid', d: '350ms' },
   ]
-  const filled = heroActive ? letters.length : 0
+  const pourActive = heroActive || autoPour
+  const filled = pourActive ? letters.length : 0
   return (
     <section id="home" className="relative flex min-h-[100svh] flex-col bg-white dark:bg-[#0b0b0d] pt-24 md:pt-28">
       <div className="flex w-full flex-1 flex-col justify-center px-4 md:px-8">
       <div className="relative mx-auto w-full max-w-[1400px]">
         {/* Nama raksasa: hover foto → GALX terisi solid, TRIA jadi outline (fill-pour) */}
-        <div className="hero-title-wrap relative" data-hero-active={heroActive ? 'true' : 'false'}>
+        <div className="hero-title-wrap relative" data-hero-active={pourActive ? 'true' : 'false'} data-hero-depth="title">
           <div aria-hidden className="hero-glow" />
           <h1
-            data-hero-active={heroActive ? 'true' : 'false'}
+            data-hero-active={pourActive ? 'true' : 'false'}
             className={`hero-title relative z-0 text-center font-black leading-none whitespace-nowrap text-[clamp(2.8rem,11.5vw,10rem)] transition-all duration-700 ${
               visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
             }`}
@@ -151,23 +165,33 @@ export function Hero({ visible }) {
               </svg>
               Denpasar, Bali, Indonesia
             </p>
-              <button
-                onClick={() => setCvOpen(true)}
-                className="btn-shine mt-4 inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[12px] font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-200"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                {t('hero_cv')}
-              </button>
+              <Magnetic>
+                <button
+                  onClick={() => setCvOpen(true)}
+                  className="btn-shine mt-4 inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[12px] font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  {t('hero_cv')}
+                </button>
+              </Magnetic>
               {cvOpen && createPortal(<CvPreviewModal onClose={() => setCvOpen(false)} />, document.body)}
           </div>
 
           {/* Foto: tinggi mengikuti layar, badan ditempel ke tepi bawah hero */}
-          <div className="order-1 md:order-2 mx-auto md:mx-0 w-[300px] sm:w-[380px] md:w-auto md:h-[70svh] md:flex md:justify-center md:justify-self-center">
-            <PortraitReveal onActiveChange={setHeroActive} />
+          <div
+            data-hero-depth="portrait"
+            className="order-1 md:order-2 mx-auto md:mx-0 w-[300px] sm:w-[380px] md:w-auto md:h-[70svh] md:flex md:justify-center md:justify-self-center"
+          >
+            <div
+              data-visible={visible ? 'true' : 'false'}
+              className="hero-portrait-enter h-full w-full md:flex md:justify-center"
+            >
+              <PortraitReveal onActiveChange={setHeroActive} />
+            </div>
           </div>
 
           <div className="rise-in order-3 flex md:justify-end justify-center md:pb-20" style={{ animationDelay: '450ms' }}>

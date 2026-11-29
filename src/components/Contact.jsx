@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLang } from '../LanguageContext.jsx'
-import { isFunCopy, safeTrack } from '../utils/helpers.js'
+import { isFunCopy, safeTrack, spotMove } from '../utils/helpers.js'
 import { burstConfetti } from '../confetti.js'
 import { useReveal } from '../hooks/hooks.js'
 import { Magnetic } from './primitives.jsx'
@@ -169,7 +169,11 @@ export function Contact() {
           ))}
         </div>
 
-        <div data-reveal className="relative mx-auto mt-10 w-full max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1c1c20] via-[#131315] to-black text-white shadow-[0_32px_64px_-24px_rgba(0,0,0,0.5)] ring-1 ring-white/10 dark:from-[#f4f1eb] dark:via-[#e9e6e0] dark:to-[#d8d4cc] dark:text-[#161614] dark:ring-black/10">
+        <div
+          data-reveal
+          onMouseMove={spotMove}
+          className="cta-spot relative mx-auto mt-10 w-full max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1c1c20] via-[#131315] to-black text-white shadow-[0_32px_64px_-24px_rgba(0,0,0,0.5)] ring-1 ring-white/10 dark:from-[#f4f1eb] dark:via-[#e9e6e0] dark:to-[#d8d4cc] dark:text-[#161614] dark:ring-black/10"
+        >
           <span aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] dark:opacity-[0.07]" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`, backgroundSize: '180px 180px' }} />
           <span aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent dark:via-black/30" />
           <span aria-hidden className="pointer-events-none absolute -top-24 right-[8%] h-72 w-72 rounded-full bg-white/10 blur-3xl dark:bg-black/[0.07]" />

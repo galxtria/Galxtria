@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../LanguageContext.jsx'
 import { safeTrack } from '../utils/helpers.js'
 
@@ -6,7 +6,30 @@ const DOT_SECTIONS = ['work', 'skills', 'experience', 'contact']
 
 export function SectionDots({ visible }) {
   const [current, setCurrent] = useState('work')
+  const fillRef = useRef(null)
   const { t } = useLang()
+
+  useEffect(() => {
+    if (!visible) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const p = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0
+      if (fillRef.current) fillRef.current.style.transform = `scaleY(${p.toFixed(4)})`
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [visible])
 
   useEffect(() => {
     if (!visible) return
@@ -34,6 +57,9 @@ export function SectionDots({ visible }) {
   }
   return (
     <nav aria-label={t('nav_menu')} className="section-dots">
+      <span aria-hidden className="section-dots-track">
+        <span ref={fillRef} className="section-dots-fill" />
+      </span>
       {DOT_SECTIONS.map((id) => (
         <button
           key={id}
@@ -54,20 +80,29 @@ export function SectionDots({ visible }) {
 
 // ── Splash tipografi: nama besar fade-blur + garis tipis ──
 
-export function Splash({ onFinish }) {
+export function Splash({ onFinish, onMorph }) {
   const [show, setShow] = useState(false)
   const [leaving, setLeaving] = useState(false)
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => setShow(true)))
-    const t1 = setTimeout(() => setLeaving(true), 1050)
-    const t2 = setTimeout(onFinish, 1500)
+    let finishTimer
+    const t1 = setTimeout(() => {
+      if (onMorph?.()) return
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      setLeaving(true)
+      if (reduce) {
+        onFinish()
+        return
+      }
+      finishTimer = setTimeout(onFinish, 450)
+    }, 1050)
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(t1)
-      clearTimeout(t2)
+      if (finishTimer) clearTimeout(finishTimer)
     }
-  }, [onFinish])
+  }, [onFinish, onMorph])
 
   return (
     <div
@@ -77,7 +112,7 @@ export function Splash({ onFinish }) {
     >
       <h1
         aria-label="Galxtria"
-        className={`relative z-0 whitespace-nowrap text-center font-black leading-none tracking-[-0.02em] text-[clamp(2.8rem,11.5vw,10rem)] transition-all duration-700 ease-out ${
+        className={`splash-brand relative z-0 whitespace-nowrap text-center font-black leading-none tracking-[-0.02em] text-[clamp(2.8rem,11.5vw,10rem)] transition-all duration-700 ease-out ${
           show ? 'translate-y-0 opacity-100 blur-0' : 'translate-y-4 opacity-0 blur-md'
         }`}
         style={{ fontFamily: 'Archivo, Inter, system-ui, sans-serif', transitionDelay: '100ms' }}

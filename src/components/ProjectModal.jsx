@@ -3,7 +3,7 @@ import { useLang, localize, fill } from '../LanguageContext.jsx'
 import { readingMinutes, safeTrack } from '../utils/helpers.js'
 import { Thumbnail } from './primitives.jsx'
 
-export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext, paused }) {
+export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext, paused, instant }) {
   const { lang, t } = useLang()
   const L = (v) => localize(lang, v)
   const scrollRef = useRef(null)
@@ -57,7 +57,7 @@ export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext,
 
   return (
     <div
-      className="backdrop-in fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/60 backdrop-blur-sm"
+      className={`${instant ? 'bg-black/60' : 'backdrop-in bg-black/60 backdrop-blur-sm'} fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -66,7 +66,7 @@ export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext,
       <div
         ref={scrollRef}
         onClick={(e) => e.stopPropagation()}
-        className="modal-in relative w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-black/10 bg-white shadow-2xl dark:border-white/10 dark:bg-[#141416]"
+        className={`${instant ? '' : 'modal-in'} relative w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-black/10 bg-white shadow-2xl dark:border-white/10 dark:bg-[#141416]`}
       >
         <button
           onClick={onClose}
@@ -80,7 +80,7 @@ export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext,
           title={t('modal_enlarge_title')}
           className="group/img relative block w-full cursor-zoom-in"
         >
-          <div className={`relative aspect-[16/9] overflow-hidden bg-gradient-to-br ${p.frame === 'phone' ? (p.tint || 'from-zinc-100 to-zinc-200') : 'from-zinc-100 to-zinc-200'} dark:from-white/10 dark:to-white/5`}>
+          <div className={`project-vt relative aspect-[16/9] overflow-hidden bg-gradient-to-br ${p.frame === 'phone' ? (p.tint || 'from-zinc-100 to-zinc-200') : 'from-zinc-100 to-zinc-200'} dark:from-white/10 dark:to-white/5`}>
             <Thumbnail p={p} zoom={false} vivid fill fit={p.frame === 'phone' ? 'object-contain' : 'object-cover object-top'} />
             <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-white opacity-0 transition-opacity group-hover/img:opacity-100">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M9 21H3v-6" /><path d="M21 3l-7 7" /><path d="M3 21l7-7" /></svg>
