@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">Galxtria — Frontend Developer</title>
+  <desc id="heroDesc">Animated banner: GALXTRIA in large type, open to work, based in Denpasar, Indonesia.</desc>
+
+  <defs>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0V56" fill="none" stroke="#14130f" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <clipPath id="nameClip">
+      <rect x="40" y="110" width="800" height="180">
+        <animate attributeName="width" from="0" to="800" begin="0s" dur="1s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.8 0.2 1"/>
+      </rect>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="420" fill="#f2eee4"/>
+
+  <rect x="-56" y="0" width="1312" height="420" fill="url(#grid)">
+    <animateTransform attributeName="transform" type="translate" from="0 0" to="56 0" dur="7s" repeatCount="indefinite"/>
+  </rect>
+
+  <circle cx="1130" cy="30" r="190" fill="#ff4d00" fill-opacity="0.09">
+    <animate attributeName="r" values="190;215;190" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
+  </circle>
+
+  <g fill="#14130f">
+    <rect x="60" y="44" width="8" height="8" fill="#ff4d00">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2.4s" repeatCount="indefinite"/>
+    </rect>
+    <text x="80" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.6" fill-opacity="0.72">PORTFOLIO — 2026</text>
+    <text x="1140" y="54" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.6" fill-opacity="0.72">DENPASAR, ID · GMT+8</text>
+  </g>
+  <line x1="60" y1="74" x2="1140" y2="74" stroke="#14130f" stroke-opacity="0.16"/>
+
+  <g clip-path="url(#nameClip)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="700" font-size="152" letter-spacing="-4">
+    <animateTransform attributeName="transform" type="translate" from="0 26" to="0 0" begin="0s" dur="0.9s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.8 0.2 1"/>
+    <text x="60" y="256" fill="#14130f">G</text>
+    <text x="154" y="256" fill="#14130f">A</text>
+    <text x="248" y="256" fill="#14130f">L</text>
+    <text x="342" y="256" fill="#ff4d00">X</text>
+    <text x="436" y="256" fill="#14130f">T</text>
+    <text x="530" y="256" fill="#14130f">R</text>
+    <text x="624" y="256" fill="#14130f">I</text>
+    <text x="718" y="256" fill="#14130f">A</text>
+  </g>
+
+  <rect x="818" y="150" width="22" height="106" fill="#ff4d00">
+    <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.55;0.58;0.95;1" dur="1.15s" repeatCount="indefinite"/>
+  </rect>
+
+  <line x1="60" y1="286" x2="620" y2="286" stroke="#ff4d00" stroke-width="4">
+    <animate attributeName="x2" values="60;60;620" keyTimes="0;0.55;1" begin="0s" dur="1.4s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;0.2 0.8 0.2 1"/>
+  </line>
+
+  <text x="60" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17.5" letter-spacing="0.6" fill="#14130f" fill-opacity="0.78">Building clean, accessible interfaces that feel effortless.</text>
+
+  <text x="60" y="394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.6" fill="#14130f" fill-opacity="0.55">REACT · TYPESCRIPT · TAILWIND · LARAVEL</text>
+
+  <circle cx="987" cy="389" r="5.5" fill="#ff4d00">
+    <animate attributeName="r" values="5.5;7;5.5" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <text x="1140" y="394" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.6" fill="#14130f" fill-opacity="0.8">OPEN TO WORK</text>
+
+  <g>
+    <circle cx="990" cy="170" r="84" fill="none" stroke="#14130f" stroke-opacity="0.18" stroke-dasharray="2 7"/>
+    <circle cx="990" cy="86" r="3" fill="#14130f">
+      <animateMotion dur="11s" repeatCount="indefinite" path="M990 86a84 84 0 1 1-0.1 0"/>
+    </circle>
+
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 990 170" to="360 990 170" dur="26s" repeatCount="indefinite"/>
+      <path id="badgePath" d="M990 100a70 70 0 1 1-0.1 0" fill="none"/>
+      <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="3" fill="#14130f" fill-opacity="0.62">
+        <textPath href="#badgePath" xlink:href="#badgePath" startOffset="0">OPEN FOR WORK · FRONTEND DEVELOPER · </textPath>
+      </text>
+    </g>
+
+    <circle cx="990" cy="170" r="24" fill="#ff4d00">
+      <animate attributeName="r" values="24;27;24" dur="3.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
+    </circle>
+    <g stroke="#f2eee4" stroke-width="3.4" stroke-linecap="round">
+      <animateTransform attributeName="transform" type="rotate" from="0 990 170" to="-360 990 170" dur="9s" repeatCount="indefinite"/>
+      <line x1="990" y1="156" x2="990" y2="184"/>
+      <line x1="978" y1="163" x2="1002" y2="177"/>
+      <line x1="978" y1="177" x2="1002" y2="163"/>
+    </g>
+  </g>
+</svg>
