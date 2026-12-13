@@ -1,34 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="96" viewBox="0 0 1200 96" role="img" aria-labelledby="mqTitle">
   <title id="mqTitle">Scrolling stack: React, TypeScript, Tailwind CSS, Laravel, open to work</title>
 
-  <rect width="1200" height="96" fill="#14130f"/>
+  <rect width="1200" height="96" fill="#e9e9e2"/>
+  <line x1="0" y1="0.5" x2="1200" y2="0.5" stroke="#0a0a0a" stroke-opacity="0.16"/>
+  <line x1="0" y1="95.5" x2="1200" y2="95.5" stroke="#0a0a0a" stroke-opacity="0.16"/>
 
   <defs>
-    <g id="chips">
+    <g id="chips" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="2.4">
       <g>
-        <rect x="16" y="26" width="248" height="44" rx="22" fill="none" stroke="#f2eee4" stroke-opacity="0.3"/>
-        <circle cx="42" cy="48" r="4" fill="#ff4d00"/>
-        <text x="60" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="2.4" fill="#f2eee4" fill-opacity="0.85">REACT</text>
+        <rect x="16" y="26" width="248" height="44" rx="22" fill="none" stroke="#0a0a0a" stroke-opacity="0.22"/>
+        <circle cx="42" cy="48" r="3.6" fill="#0a0a0a"/>
+        <text x="60" y="54" fill="#0a0a0a" fill-opacity="0.8">REACT</text>
       </g>
       <g transform="translate(280 0)">
-        <rect x="16" y="26" width="248" height="44" rx="22" fill="#ff4d00"/>
-        <circle cx="42" cy="48" r="4" fill="#14130f"/>
-        <text x="60" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="2.4" fill="#14130f">TYPESCRIPT</text>
+        <rect x="16" y="26" width="248" height="44" rx="22" fill="#0a0a0a"/>
+        <circle cx="42" cy="48" r="3.6" fill="#e9e9e2"/>
+        <text x="60" y="54" fill="#e9e9e2">TYPESCRIPT</text>
       </g>
       <g transform="translate(560 0)">
-        <rect x="16" y="26" width="248" height="44" rx="22" fill="none" stroke="#f2eee4" stroke-opacity="0.3"/>
-        <circle cx="42" cy="48" r="4" fill="#ff4d00"/>
-        <text x="60" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="2.4" fill="#f2eee4" fill-opacity="0.85">TAILWIND CSS</text>
+        <rect x="16" y="26" width="248" height="44" rx="22" fill="none" stroke="#0a0a0a" stroke-opacity="0.22"/>
+        <circle cx="42" cy="48" r="3.6" fill="#0a0a0a"/>
+        <text x="60" y="54" fill="#0a0a0a" fill-opacity="0.8">TAILWIND CSS</text>
       </g>
       <g transform="translate(840 0)">
-        <rect x="16" y="26" width="248" height="44" rx="22" fill="none" stroke="#f2eee4" stroke-opacity="0.3"/>
-        <circle cx="42" cy="48" r="4" fill="#ff4d00"/>
-        <text x="60" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="2.4" fill="#f2eee4" fill-opacity="0.85">LARAVEL</text>
+        <rect x="16" y="26" width="248" height="44" rx="22" fill="none" stroke="#0a0a0a" stroke-opacity="0.22"/>
+        <circle cx="42" cy="48" r="3.6" fill="#0a0a0a"/>
+        <text x="60" y="54" fill="#0a0a0a" fill-opacity="0.8">LARAVEL</text>
       </g>
       <g transform="translate(1120 0)">
-        <rect x="16" y="26" width="248" height="44" rx="22" fill="#ff4d00"/>
-        <circle cx="42" cy="48" r="4" fill="#14130f"/>
-        <text x="60" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="2.4" fill="#14130f">OPEN TO WORK</text>
+        <rect x="16" y="26" width="248" height="44" rx="22" fill="#0a0a0a"/>
+        <circle cx="42" cy="48" r="3.6" fill="#e9e9e2"/>
+        <text x="60" y="54" fill="#e9e9e2">OPEN TO WORK</text>
       </g>
     </g>
   </defs>
