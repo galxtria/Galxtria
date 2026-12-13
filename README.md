@@ -4,7 +4,11 @@
 
 <br />
 
-[**Portfolio**](https://galxtria.vercel.app) &nbsp;·&nbsp; [**GitHub**](https://github.com/galxtria) &nbsp;·&nbsp; [**LinkedIn**](https://www.linkedin.com/in/praditautama25) &nbsp;·&nbsp; [**Instagram**](https://www.instagram.com/galxtria/) &nbsp;·&nbsp; [**Email**](mailto:utamapradita5@gmail.com)
+<a href="https://galxtria.vercel.app"><img src="assets/links/portfolio.svg" width="156" height="40" alt="Portfolio" /></a>&nbsp;&nbsp;
+<a href="https://github.com/galxtria"><img src="assets/links/github.svg" width="126" height="40" alt="GitHub" /></a>&nbsp;&nbsp;
+<a href="https://www.linkedin.com/in/praditautama25"><img src="assets/links/linkedin.svg" width="146" height="40" alt="LinkedIn" /></a>&nbsp;&nbsp;
+<a href="https://www.instagram.com/galxtria/"><img src="assets/links/instagram.svg" width="156" height="40" alt="Instagram" /></a>&nbsp;&nbsp;
+<a href="mailto:utamapradita5@gmail.com"><img src="assets/links/email.svg" width="116" height="40" alt="Email" /></a>
 
 <br />
 
