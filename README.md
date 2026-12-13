@@ -1,73 +1,44 @@
-# Hi, I'm Galxtria.
+<div align="center">
 
-Frontend Developer crafting clean, component-driven interfaces with intuitive interactions.
+# Hi, I'm Galxtria
 
-- Currently building multi-platform apps & exploring AI integration
+**Frontend Developer** · Denpasar, Bali
+
+I build clean, accessible web interfaces with interactions that feel effortless.
+
+[Portfolio](https://galxtria.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/praditautama25) · [Instagram](https://www.instagram.com/galxtria/) · [Email](mailto:utamapradita5@gmail.com)
+
+</div>
+
+## About
+
+I'm an informatics student and frontend developer who enjoys turning ideas into fast, accessible, and delightful web experiences.
+
+- Frontend Developer Intern at **PT Teknologi Arcom Mediaksa**
+- S1 Informatics at **Institut Bisnis dan Teknologi Indonesia**
+- Currently building multi-platform apps and exploring AI integration
 - Open for projects and collaboration
 
----
+## Stack
 
-### About Me
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=react,ts,js,tailwind,laravel,php,sqlite,vite,git,figma" alt="React, TypeScript, JavaScript, Tailwind, Laravel, PHP, SQLite, Vite, Git, Figma" />
+</p>
 
-I enjoy turning ideas into fast, accessible, and delightful web experiences.
+## Selected Work
 
-- Location: Denpasar, Bali, Indonesia
-- Portfolio: [galxtria.vercel.app](https://galxtria.vercel.app/)
-- Contact: [utamapradita5@gmail.com](mailto:utamapradita5@gmail.com)
+**[MoneyTrackerV2](https://moneytrackerv2-woad.vercel.app)** — Offline-first budget planner with daily safe-spend limits, spending insights, and PWA support.
+`React` `TypeScript` `Tailwind` `Dexie.js` · [Code](https://github.com/galxtria/MoneyTrackerV2)
 
----
+**[KostHub](https://github.com/galxtria/KostHub_Web)** — Full-stack boarding house platform with admin and user dashboards, maps, and QR-based bookings.
+`Laravel` `React` `Tailwind` `SQLite` `Leaflet`
 
-### Tech Stack
+**[My Music](https://github.com/galxtria/MyMusic)** — Automated music library with metadata indexing, smart playlist organization, and smooth playback.
+`Laravel` `React` `Bootstrap` `SQLite`
 
-[![Skills](https://skillicons.dev/icons?i=react,nextjs,ts,js,tailwind,nodejs,laravel,php,python,flutter,dart,java,figma)](https://skillicons.dev)
+## GitHub
 
----
-
-### Stats
-
-![](https://github-readme-stats.vercel.app/api?username=galxtria&show_icons=true&hide_border=true&theme=transparent&hide_title=true&rank_icon=github)
-![](https://github-readme-stats.vercel.app/api/top-langs/?username=galxtria&layout=compact&hide_border=true&theme=transparent&hide_title=true)
-
----
-
-### Connect
-
-<table>
-  <tr>
-    <td align="center" width="150">
-      <a href="https://galxtria.vercel.app/">
-        <img src="https://skillicons.dev/icons?i=vercel" width="32" height="32" alt="Portfolio" /><br />
-        <b>Portfolio</b><br />
-        <sub>galxtria.vercel.app</sub>
-      </a>
-    </td>
-    <td align="center" width="150">
-      <a href="mailto:utamapradita5@gmail.com">
-        <img src="https://skillicons.dev/icons?i=gmail" width="32" height="32" alt="Email" /><br />
-        <b>Email</b><br />
-        <sub>Contact me</sub>
-      </a>
-    </td>
-    <td align="center" width="150">
-      <a href="https://github.com/galxtria">
-        <img src="https://skillicons.dev/icons?i=github" width="32" height="32" alt="GitHub" /><br />
-        <b>GitHub</b><br />
-        <sub>@galxtria</sub>
-      </a>
-    </td>
-    <td align="center" width="150">
-      <a href="https://www.linkedin.com/in/praditautama25">
-        <img src="https://skillicons.dev/icons?i=linkedin" width="32" height="32" alt="LinkedIn" /><br />
-        <b>LinkedIn</b><br />
-        <sub>Pradita Utama</sub>
-      </a>
-    </td>
-    <td align="center" width="150">
-      <a href="https://www.instagram.com/galxtria/">
-        <img src="https://skillicons.dev/icons?i=instagram" width="32" height="32" alt="Instagram" /><br />
-        <b>Instagram</b><br />
-        <sub>@galxtria</sub>
-      </a>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img height="150" src="https://github-readme-stats.vercel.app/api?username=galxtria&show_icons=true&hide_border=true&theme=transparent&hide_title=true&rank_icon=github" alt="Galxtria's GitHub stats" />
+  <img height="150" src="https://github-readme-stats.vercel.app/api/top-langs/?username=galxtria&layout=compact&hide_border=true&theme=transparent&hide_title=true" alt="Most used languages" />
+</p>
