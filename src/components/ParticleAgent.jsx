@@ -10,7 +10,9 @@
  *   <ParticleAgent state="thinking" className="h-[600px]" />
  */
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useTheme } from "../ThemeContext.jsx";
+import { splashWord, onSplashWord } from "../utils/splashWord.js";
 
 /* ───────────────────────────── Shapes ───────────────────────────── */
 
@@ -375,7 +377,9 @@ uniform float uHalo;
 uniform float uHaloStyle;   // which ring: see the HALO block
 uniform float uCrown;       // 1: shape the ring particles into a crown on the head
 uniform float uSpeak;
-uniform float uSmile;    // 1: draw an evil crescent grin on the face
+uniform float uDemon;    // 1: cursed demon king details (eyes, sigil, embers)
+uniform float uDark;     // 1: dark theme (pale particles), 0: light theme (dark particles)
+uniform float uForm;     // 0: splash word cloud, 1: fully formed figure
 uniform float uGlitch;
 uniform float uSleep;
 uniform float uShed;
@@ -482,6 +486,13 @@ void main() {
   // Each state adds light here, and may raise particles off the surface.
   float glow = 0.0;
   float lift = 0.0;
+  // Highlight tint, 0 = base monochrome, 1 = full contrast monochrome.
+  float accent = 0.0;
+  // Demon details glow brighter once the crown has dissolved on hover and
+  // ease in as the splash word settles into the figure.
+  float demonLit = uDemon * mix(0.85, 1.25, 1.0 - uCrown) * smoothstep(0.08, 0.75, uForm);
+  // Dedicated eye grains light up as slanted demon slits.
+  float demonEyeLight = 0.0;
 
   // LISTENING — the face warms a little.
   glow += uListen * head * front * 0.16;
@@ -492,6 +503,7 @@ void main() {
   float ring = exp(-pow((reach - uRipple.x * 1.7) * 8.0, 2.0)) * exp(-uRipple.x * 2.2) * uRipple.y;
   glow += ring * 0.8;
   lift += ring * 0.05;
+  accent = max(accent, ring * 0.55 * uDemon);
 
   // THINKING — the head is cut into bands that each carry streaks of light
   // around it, at their own speeds and in both directions; below the chin,
@@ -576,8 +588,12 @@ void main() {
   float gaze = (stop - 0.5) * 0.05 * uEyes;
   vec3 home = aPos;
   if (isEye > 0.5) {
-    home.y = EYE.y + (home.y - EYE.y) * open;
-    home.x += gaze;
+    // Classic reading eyes collapse to a slit at EYE.y; demon eyes and the
+    // splash word cloud keep their actual arriving position until shaped.
+    float keep = max(1.0 - smoothstep(0.0, 0.2, uForm), uDemon);
+    float classicY = EYE.y + (home.y - EYE.y) * open;
+    home.y = mix(classicY, home.y, keep);
+    home.x += gaze * (1.0 - keep);
   }
   float eyeSide = sign(aPos.x - gaze + 0.0001);
   vec2 fromEye = vec2(abs(aPos.x - gaze) - EYE.x, aPos.y - EYE.y);
@@ -626,35 +642,60 @@ void main() {
   float mouthY = abs(aPos.y - (CHIN + 0.3));
   glow += uSpeak * step(mouthY, wave) * front * surface * mix(1.3, 0.6, spoken);
 
-  // EVIL SMILE — a wide, crooked crescent grin pulled from the surface of
-  // the lower face. Grains near the arc are drawn onto it and lit while the
-  // surrounding mouth area stays dark, so it reads as a sharp, knowing smirk.
-  float grinU = aPos.x / 0.27;
-  float grinSpan = 1.0 - smoothstep(0.92, 1.08, abs(grinU));
-  float grinArcY = CHIN + 0.29
-    + 0.082 * grinU * grinU * (0.72 + 0.28 * grinU * grinU)
-    + 0.014 * grinU;
-  float grinDy = aPos.y - grinArcY;
-  float grinFace = front * head * surface * grinSpan;
-  float grinPull = exp(-(grinDy * grinDy) * 170.0);
-  float grinDrawn = uSmile * grinFace * grinPull;
-  home.y -= grinDy * grinDrawn * 0.9;
-  float grinAfter = home.y - grinArcY;
-  float grinCore = exp(-(grinAfter * grinAfter) * 2200.0);
-  float grinHalo = exp(-(grinDy * grinDy) * 55.0);
-  float grinPulse = 0.9 + 0.1 * sin(uTime * 1.6 + aPos.x * 9.0);
-  glow += uSmile * (
-    grinFace * grinCore * 1.1 * grinPulse
-    + front * head * surface * grinHalo * 0.15
-  );
+  // CURSED DEMON KING — wide round eyes with a blank empty stare, and a
+  // forehead sigil.
+  {
+    // The dedicated eye grains fill two wide circular eyes: brighter at the
+    // rim and dimmer toward the hollow centre, with no pupil — a flat empty
+    // stare.
+    if (isEye > 0.5) {
+      float eside = sign(home.x + 0.0001);
+      float eyeR = 0.072;
+      float eAng = aSeed.x * 6.28318;
+      float eRad = sqrt(aSeed.y) * eyeR;
+      float ex = eside * EYE.x + cos(eAng) * eRad;
+      float ey = EYE.y + 0.012 + sin(eAng) * eRad;
+      float eyeForm = uDemon * uForm;
+      home.x = mix(home.x, ex, eyeForm);
+      home.y = mix(home.y, ey, eyeForm);
+      home.z += 0.007 * eyeForm;
+      float ring = eRad / eyeR;
+      float blank = mix(0.32, 1.0, smoothstep(0.28, 0.92, ring));
+      demonEyeLight = demonLit * blank * (0.9 + 0.1 * sin(uTime * 1.9 + eside * 0.8));
+      accent = max(accent, demonLit * (0.68 + 0.32 * smoothstep(0.3, 0.95, ring)));
+    }
+
+    // Surface grains around each eye socket glow faintly, outlining the wide
+    // round stare.
+    vec2 eyeC = vec2(sign(aPos.x + 0.0001) * EYE.x, EYE.y + 0.012);
+    float eyeR = 0.072;
+    float eyeD = distance(aPos.xy, eyeC);
+    float eyeRim = exp(-pow((eyeD - eyeR) * 26.0, 2.0));
+    float eyeHalo = exp(-pow(max(eyeD - eyeR, 0.0) * 22.0, 2.0))
+      * (1.0 - smoothstep(eyeR * 1.6, eyeR * 2.6, eyeD));
+    glow += demonLit * front * head * surface * (eyeRim * 0.45 + eyeHalo * 0.25);
+    accent = max(accent, demonLit * front * head * surface * eyeRim * 0.6);
+
+    // Diamond sigil on the forehead, between the eyes and crown band.
+    float sigCenter = CHIN + 0.63;
+    float sigU = aPos.x / 0.085;
+    float sigV = (aPos.y - sigCenter) / 0.075;
+    float sigD = abs(sigU) + abs(sigV);
+    float sigLine = smoothstep(0.3, 0.0, abs(sigD - 0.72));
+    float sigFace = front * head * surface * smoothstep(0.42, 0.0, abs(aPos.y - sigCenter));
+    float sigPulse = 0.7 + 0.3 * sin(uTime * 1.8);
+    glow += demonLit * sigFace * sigLine * 0.95 * sigPulse;
+    accent = max(accent, demonLit * sigFace * sigLine * 0.95);
+  }
 
   // ERROR — the figure is cut into slices, and a few at a time slip
   // sideways and flare, several times a second.
   float slice = floor(aPos.y * 16.0);
   float beat = floor(uTime * 7.0);
   float slip = (hash(slice + beat * 1.7) - 0.5) * step(0.72, hash(slice * 3.1 + beat));
-  home.x += uGlitch * slip * 0.22 * surface;
+  home.x += uGlitch * slip * 0.22 * surface * smoothstep(0.15, 0.85, uForm);
   glow += uGlitch * abs(slip) * 0.9;
+  accent = max(accent, uGlitch * abs(slip) * 0.55 * uDemon);
 
   // ASLEEP — a slow swell, in and out. (The dimming is in the lighting.)
   home *= 1.0 + uSleep * 0.012 * sin(uTime * 1.2);
@@ -719,85 +760,117 @@ void main() {
     -pow((aPos.y - (CHIN + 0.76)) * 9.0, 2.0)
   );
   glow += uCrown * surface * crownSpill * 0.38;
+  accent = max(accent, uCrown * surface * crownSpill * 0.35);
 
   float trail = 0.0;
   if (isRing > 0.5) {
-    if (uCrown > 0.001) {
+    if (uDemon > 0.001 && aSeed.z < 0.06) {
+      // CURSED EMBERS — ash motes spiral upward around the figure and fade
+      // out above the head.
+      float eT = fract(
+        uTime * (0.05 + 0.08 * fract(aSeed.y * 7.1)) + fract(aSeed.z * 53.7)
+      );
+      float eFade = sin(eT * 3.14159);
+      float eAng = aSeed.x * 6.283 + eT * 1.8;
+      float eRad = mix(1.0, 0.26, eT) * (0.55 + 0.55 * fract(aSeed.y * 3.7));
+      float eBase = mix(-0.95, 0.72, fract(aSeed.z * 17.3));
+      home = vec3(
+        cos(eAng) * eRad,
+        CHIN + eBase + eT * 0.55,
+        sin(eAng) * eRad * 0.8
+      );
+      float eFlick = 0.6 + 0.4 * sin(uTime * 4.0 + aSeed.y * 31.0);
+      trail = uDemon * eFade * eFlick * (0.32 + 0.4 * fract(aSeed.x * 9.1));
+      accent = max(accent, uDemon * eFade * 0.95);
+      trail *= mix(0.55, 1.0, smoothstep(-0.3, 0.2, home.z));
+      home = mix(aPos, home, smoothstep(0.0, 1.0, uForm));
+    } else if (uCrown > 0.001) {
       // CROWN — worn on the forehead: the band wraps the head at forehead
       // height, wider than the skull, so the front sits clearly in front of
       // the face and only the back half passes behind the head.
-      // Nine alternating spikes, bright rims, a pearl on every tip and a
-      // jewel in every gap. uCrown eases to 0 on hover, letting the grains
-      // drift open and turn into the GALXTRIA word.
+      // Nine alternating spikes with bright rims, a larger pearl on every
+      // tip and a jewel in every gap. uCrown eases to 0 on hover, letting the
+      // grains drift open and turn into the GALXTRIA word.
+      float crownOpen = 1.0 - uCrown;
       float crownAng = aSeed.x * 6.283;
       float crownSpikes = 9.0;
       float crownPhase = fract(aSeed.x * crownSpikes);
       float crownSpike = pow(1.0 - abs(crownPhase * 2.0 - 1.0), 2.2);
       float crownIdx = floor(aSeed.x * crownSpikes);
-      float crownTall = mix(0.7, 1.0, step(0.5, mod(crownIdx, 2.0)));
-      float crownBandH = 0.06;
-      float crownGap = aSeed.z - 0.5;
-      float crownH = crownBandH + 0.3 * crownSpike * crownTall;
+      float crownTall = mix(0.72, 1.0, step(0.5, mod(crownIdx, 2.0)));
+      float crownBandH = 0.062;
+      float crownGap = (aSeed.z - 0.5) / 0.94;
+      float crownH = crownBandH + 0.32 * crownSpike * crownTall;
       float crownUp = aSeed.y * crownH;
-      float crownFlare = 1.0 + 0.12 * smoothstep(0.04, 0.34, crownUp);
+      float crownFlare = 1.0 + 0.15 * smoothstep(0.04, 0.36, crownUp);
       float crownRx = 0.4 * crownFlare;
       float crownRz = 0.44 * crownFlare;
-      float crownThick = crownGap * 0.036;
+      float crownThick = crownGap * 0.038;
       home = vec3(
         cos(crownAng) * (crownRx + crownThick),
         CHIN + 0.72 + crownUp + crownGap * 0.014,
         sin(crownAng) * (crownRz + crownThick)
       );
       float crownPulse = 0.88 + 0.12 * sin(uTime * 1.8 + crownAng * 3.0);
-      float crownTip = smoothstep(0.35, 1.0, crownSpike) * smoothstep(0.08, 0.36, aSeed.y);
+      float crownTip = smoothstep(0.35, 1.0, crownSpike) * smoothstep(0.08, 0.37, crownUp);
       float crownEdge = max(
         smoothstep(0.009, 0.0, abs(crownUp - 0.007)),
-        smoothstep(0.011, 0.0, abs(crownUp - crownBandH))
+        max(
+          smoothstep(0.011, 0.0, abs(crownUp - crownBandH)),
+          smoothstep(0.008, 0.0, abs(crownUp - crownBandH * 0.5)) * 0.55
+        )
       );
-      trail = uCrown * (0.14 + 0.24 * crownTip + 0.32 * crownEdge) * crownPulse
+      trail = uCrown * (0.14 + 0.24 * crownTip + 0.34 * crownEdge) * crownPulse
         * smoothstep(0.0, 0.025, crownUp)
         * (0.78 + 0.22 * aSeed.y);
+      accent = max(accent, uCrown * crownTip * 0.7);
 
       // A pearl on the tip of every spike.
       if (aSeed.z > 0.9) {
         float gemIdx = floor(hash(aSeed.z * 53.1 + 2.0) * crownSpikes);
-        float gemTall = mix(0.7, 1.0, step(0.5, mod(gemIdx, 2.0)));
+        float gemTall = mix(0.72, 1.0, step(0.5, mod(gemIdx, 2.0)));
         float gemAng = (gemIdx + 0.5) / crownSpikes * 6.283;
-        float gemTip = crownBandH + 0.3 * gemTall;
-        float gemFlare = 1.0 + 0.12 * smoothstep(0.04, 0.34, gemTip);
+        float gemTip = crownBandH + 0.32 * gemTall;
+        float gemFlare = 1.0 + 0.15 * smoothstep(0.04, 0.36, gemTip);
         float gemLat = aSeed.y * 2.0 - 1.0;
         float gemPhi = aSeed.x * 6.283;
         float gemRad = sqrt(max(0.0, 1.0 - gemLat * gemLat));
-        vec3 gemOff = vec3(gemRad * cos(gemPhi), gemLat, gemRad * sin(gemPhi)) * 0.018;
+        vec3 gemOff = vec3(gemRad * cos(gemPhi), gemLat, gemRad * sin(gemPhi)) * 0.021;
         home = vec3(
           cos(gemAng) * 0.4 * gemFlare,
-          CHIN + 0.72 + gemTip + 0.012,
+          CHIN + 0.72 + gemTip + 0.014,
           sin(gemAng) * 0.44 * gemFlare
         ) + gemOff;
         float gemTwinkle = 0.78 + 0.22 * pow(0.5 + 0.5 * sin(uTime * 2.2 + gemIdx * 1.7), 5.0);
-        float gemFacing = smoothstep(-0.018, 0.018, gemOff.z);
-        trail = uCrown * (0.42 + 0.36 * gemFacing) * gemTwinkle;
+        float gemFacing = smoothstep(-0.021, 0.021, gemOff.z);
+        trail = uCrown * (0.46 + 0.38 * gemFacing) * gemTwinkle;
+        accent = max(accent, uCrown * 0.95);
       } else if (aSeed.z > 0.84) {
         // A small jewel between each pair of spikes, set into the band.
         float gemIdx = floor(hash(aSeed.z * 71.3 + 5.0) * crownSpikes);
-        float gemAng = gemIdx / crownSpikes * 6.283;
+        float gemAng = (gemIdx + 0.25) / crownSpikes * 6.283;
         float gemLat = aSeed.y * 2.0 - 1.0;
         float gemPhi = aSeed.x * 6.283;
         float gemRad = sqrt(max(0.0, 1.0 - gemLat * gemLat));
-        vec3 gemOff = vec3(gemRad * cos(gemPhi), gemLat, gemRad * sin(gemPhi)) * 0.011;
-        float gemFlare = 1.0 + 0.12 * smoothstep(0.04, 0.34, crownBandH * 0.5);
+        vec3 gemOff = vec3(gemRad * cos(gemPhi), gemLat, gemRad * sin(gemPhi)) * 0.013;
+        float gemFlare = 1.0 + 0.15 * smoothstep(0.04, 0.36, crownBandH * 0.5);
         home = vec3(
           cos(gemAng) * 0.4 * gemFlare,
           CHIN + 0.72 + crownBandH * 0.55,
           sin(gemAng) * 0.44 * gemFlare
         ) + gemOff;
-        float gemFacing = smoothstep(-0.011, 0.011, gemOff.z);
-        trail = uCrown * (0.4 + 0.3 * gemFacing) * (0.85 + 0.15 * sin(uTime * 2.4 + gemIdx * 2.1));
+        float gemFacing = smoothstep(-0.013, 0.013, gemOff.z);
+        trail = uCrown * (0.44 + 0.32 * gemFacing) * (0.85 + 0.15 * sin(uTime * 2.4 + gemIdx * 2.1));
+        accent = max(accent, uCrown * 0.8);
       }
 
-      // Dissolve: as the crown fades, its grains rise and spread toward the word.
-      float crownOpen = 1.0 - uCrown;
-      home += crownOpen * vec3(
+      // Arrival blend: ring grains start in the splash word cloud and settle
+      // into the crown shape as the figure forms.
+      home = mix(aPos, home, smoothstep(0.0, 1.0, uForm));
+
+      // Dissolve: as the crown fades on hover, its grains rise and spread
+      // toward the word. Gated by form so the initial splash word cloud is clean.
+      home += crownOpen * smoothstep(0.0, 0.7, uForm) * vec3(
         cos(crownAng) * 0.16 * (0.35 + aSeed.y),
         0.05 + 0.22 * aSeed.y,
         sin(crownAng) * 0.16 * (0.35 + aSeed.y)
@@ -810,13 +883,16 @@ void main() {
       float crownBeat = floor(uTime * 7.0);
       float crownSlip = (hash(crownSlice + crownBeat * 1.7) - 0.5)
         * step(0.72, hash(crownSlice * 3.1 + crownBeat));
-      home.x += uGlitch * crownSlip * 0.22 * uCrown;
+      home.x += uGlitch * crownSlip * 0.22 * uCrown * smoothstep(0.15, 0.85, uForm);
       trail *= 1.0 + uGlitch * abs(crownSlip) * 1.4;
+      accent *= 1.0 + uGlitch * abs(crownSlip) * 2.0;
 
       // Hide only the part that is genuinely behind the skull.
       vec2 crownInHead = vec2(home.x / 0.4, (home.y - CHIN - 0.52) / 0.56);
       float crownHidden = smoothstep(0.02, -0.06, home.z) * smoothstep(1.0, 0.86, dot(crownInHead, crownInHead));
-      trail *= (1.0 - crownHidden) * mix(0.55, 1.0, smoothstep(-0.3, 0.2, home.z));
+      float crownDepth = (1.0 - crownHidden) * mix(0.55, 1.0, smoothstep(-0.3, 0.2, home.z));
+      trail *= crownDepth;
+      accent *= crownDepth;
     } else {
       float angle = aSeed.x * 6.283;
       float across = aSeed.y * 2.0 - 1.0;              // -1 inner edge, 1 outer
@@ -843,6 +919,7 @@ void main() {
       // BEHIND THE HEAD. The head is close to an upright egg; a ring particle
       // behind it and inside its outline is not drawn. Away from the head the
       // far side is only dimmed, which is what gives the ring depth.
+      home = mix(aPos, home, smoothstep(0.0, 1.0, uForm));
       vec2 inHead = vec2(home.x / 0.48, (home.y - CHIN - 0.52) / 0.56);
       float hidden = smoothstep(0.02, -0.06, home.z) * smoothstep(1.0, 0.86, dot(inHead, inHead));
       trail *= (1.0 - hidden) * mix(0.55, 1.0, smoothstep(-0.3, 0.2, home.z));
@@ -910,7 +987,7 @@ void main() {
     cos(uTime * (0.4 + aSeed.y) + aSeed.z * 6.283),
     sin(uTime * (0.45 + aSeed.z) + aSeed.x * 6.283)
   );
-  vec3 p = home + (drift * 0.007 + n0 * lift) * surface;
+  vec3 p = home + (drift * 0.007 * mix(1.15, 1.0, uForm) + n0 * lift) * surface;
 
   // POSE. The head turns about the base of the neck, and the turn fades out
   // down the neck so it bends instead of shearing. Then the whole figure
@@ -932,8 +1009,9 @@ void main() {
   // springs have them, which is the origin once they have arrived, so the
   // arms assemble out of the dust with the rest of the figure.
   vec3 limbP = mix(tubeP + vec3(drift.xy * 0.004, 0.0), vec3(extP, knot.z * (1.0 - max(lineW, ringW))), isHand) + aPos;
-  p = mix(p, limbP, isLimb);
-  n = mix(n, mix(tubeN, knotDir, isHand), isLimb);
+  float limbBlend = isLimb * smoothstep(0.0, 0.9, uForm);
+  p = mix(p, limbP, limbBlend);
+  n = mix(n, mix(tubeN, knotDir, isHand), limbBlend);
 
   // HOLDING SOMETHING. The bust keeps its resting shape (head, neck and
   // sloped shoulders untouched) and sits with its cut line on the box's top
@@ -1024,6 +1102,7 @@ void main() {
   vec2 away = screen - uPointer.xy;
   float near = exp(-dot(away, away) * 14.0) * uPointer.z * (1.0 - isLimb);
   screen += normalize(away + 0.0001) * near * 0.09;
+  accent = max(accent, clamp(near * 1.6, 0.0, 1.0) * uDemon * 0.65);
 
   gl_Position = vec4(uCenter + screen * uScale, 0.0, 1.0);
 
@@ -1049,7 +1128,7 @@ void main() {
   light += glow + near * 0.45;
   // A feature gives its own light and takes none from the scene: dark until
   // its state is on, then full.
-  light = mix(light, 0.8 * open * core, isEye);
+  light = mix(light, max(0.8 * open * core, demonEyeLight), isEye);
   // Asleep: most of the light goes out, and what is left breathes.
   light *= mix(1.0, 0.3 + 0.14 * sin(uTime * 1.2), uSleep);
   light *= fade;
@@ -1118,7 +1197,15 @@ void main() {
   float deep = step(core4.x, screen.x) * step(screen.x, core4.z) * step(core4.w, screen.y) * step(screen.y, core4.y);
   light *= 1.0 - mix(inside * uOccOn.x * (1.0 - hugW), deep * armC.z, isLimb);
 
-  vColor = mix(vec3(1.0), vec3(1.0, 0.72, 0.44), armC.y * isHand);
+  // Palette follows the page theme (no CSS invert): charcoal on light,
+  // warm ivory on dark, all monochrome. Accents go to pure ink / pure light
+  // for a sharper contrast on the cursed details.
+  vec3 baseCol = mix(vec3(0.045, 0.04, 0.055), vec3(0.96, 0.95, 0.92), uDark);
+  vec3 warmCol = mix(vec3(0.1, 0.09, 0.1), vec3(1.0, 0.96, 0.9), uDark);
+  vec3 accentCol = mix(vec3(0.0, 0.0, 0.0), vec3(1.0, 1.0, 1.0), uDark);
+  vec3 col = mix(baseCol, warmCol, armC.y * isHand);
+  col = mix(col, accentCol, clamp(accent, 0.0, 1.0));
+  vColor = col;
 
   // Grains barely change size with brightness; light is carried by how
   // opaque each one is and by how many overlap.
@@ -1128,6 +1215,13 @@ void main() {
   float fxSize = uDpr * (1.0 + 0.8 * aSeed.y);
   gl_PointSize = mix(bodySize, max(bodySize, fxSize), isHand * max(max(lineW, ringW), dusty));
   gl_PointSize = mix(gl_PointSize, fxSize, hugW);
+  // Splash word cloud: keep it readable but visibly made of twinkling grains,
+  // with smaller dots and lively brightness variation before it forms the figure.
+  float wordMode = 1.0 - smoothstep(0.0, 0.4, uForm);
+  light = mix(max(light, 0.92), light, smoothstep(0.0, 0.6, uForm));
+  float grainTwinkle = 0.66 + 0.34 * sin(uTime * 2.6 + aSeed.x * 37.0 + aSeed.y * 17.0);
+  light *= mix(1.0, grainTwinkle, wordMode);
+  gl_PointSize *= mix(0.62, 1.0, smoothstep(0.0, 0.45, uForm));
   vAlpha = clamp(light, 0.0, 1.0);
 }
 `;
@@ -1261,13 +1355,17 @@ function compile(gl, type, source) {
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    console.error(gl.getShaderInfoLog(shader));
+    return null;
+  }
+  return shader;
 }
 
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
 /** Returns null where WebGL is unavailable; the page stands without it. */
-function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
+function createFigure(canvas, { reduced, pointer, level, rig, mouth, startPaused = false, splashArrival = false }) {
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
   if (!gl) return null;
 
@@ -1341,6 +1439,7 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
   const vel = new Float32Array(count * 3);
   /** Per-particle spring stiffness. The spread is what staggers arrivals. */
   const stiff = new Float32Array(count);
+  const arrivalDelays = new Float32Array(count);
   const seed = new Float32Array(count * 3);
 
   for (let i = 0; i < count; i++) {
@@ -1384,7 +1483,9 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
   const uRipple = uniform("uRipple");
   const uLevel = uniform("uLevel");
   const uMouth = uniform("uMouth");
-  const uSmile = uniform("uSmile");
+  const uDemon = uniform("uDemon");
+  const uDark = uniform("uDark");
+  const uForm = uniform("uForm");
   const uHaloStyle = uniform("uHaloStyle");
   const uCrown = uniform("uCrown");
   const uArm = ["uArmA0", "uArmA1", "uArmB0", "uArmB1", "uArmC0", "uArmC1", "uRect0", "uRect1"].map(uniform);
@@ -1429,26 +1530,68 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
   let loud = 0;
   let crown = 0;
   let crownTarget = 0;
-  let smile = 0;
-  let smileTarget = 0;
+  let demon = 0;
+  let demonTarget = 0;
+  let dark = document.documentElement.classList.contains("dark") ? 1 : 0;
+
+  // Arrival state. Generic use starts the classic dust arrival immediately;
+  // Hero holds it until the splash hands over the GALXTRIA point cloud.
+  let arrivalPaused = !reduced && startPaused;
+  let arrivalStarted = reduced || !startPaused;
+  let arrivalElapsed = 0;
+  let form = arrivalStarted ? 1 : 0;
+  let pendingWordArrival = splashArrival && arrivalPaused;
+
+  const applyWordArrival = () => {
+    const pts = splashWord.points;
+    if (!splashArrival || !pts?.length || !frame.width || !frame.height) return false;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    const { cx, cy, unit } = frame;
+    const len = pts.length;
+    for (let i = 0; i < count; i++) {
+      const p = pts[(Math.random() * len) | 0];
+      const lx = p[0] - rect.left + (Math.random() - 0.5) * 5.2;
+      const ly = p[1] - rect.top + (Math.random() - 0.5) * 5.2;
+      const j = i * 3;
+      pos[j] = (lx - cx) / unit;
+      pos[j + 1] = (cy - ly) / unit;
+      // Flat plane while in word form so perspective/pose cannot skew it.
+      pos[j + 2] = 0;
+      vel[j] = 0;
+      vel[j + 1] = 0;
+      vel[j + 2] = 0;
+    }
+    return true;
+  };
 
   const step = (dt) => {
-    // Springs.
-    const damp = Math.exp(-dt * 7);
-    const tp = target.pos;
-    for (let i = 0; i < count; i++) {
-      const k = stiff[i] * dt;
-      for (let j = i * 3, end = j + 3; j < end; j++) {
-        const v = (vel[j] + (tp[j] - pos[j]) * k) * damp;
-        vel[j] = v;
-        pos[j] += v * dt;
+    // Springs. While the arrival is held the cloud stays still in word shape,
+    // then eases into the figure with a short hold and a slower spring.
+    if (!arrivalPaused) {
+      arrivalElapsed += dt;
+      const morphT = arrivalElapsed - 0.55;
+      if (morphT > 0) {
+        if (form < 1) form = Math.min(1, form + dt / 2.2);
+        const damp = Math.exp(-dt * 7);
+        const tp = target.pos;
+        const slow = 0.18 + 0.82 * form * form;
+        for (let i = 0; i < count; i++) {
+          if (morphT < arrivalDelays[i]) continue;
+          const k = stiff[i] * dt * slow;
+          for (let j = i * 3, end = j + 3; j < end; j++) {
+            const v = (vel[j] + (tp[j] - pos[j]) * k) * damp;
+            vel[j] = v;
+            pos[j] += v * dt;
+          }
+        }
       }
     }
 
     // State weights and pose.
     // States blend over about half a second: a change of state is never a cut.
     crown += (crownTarget - crown) * Math.min(1, dt * (crownTarget > crown ? 6 : 4));
-    smile += (smileTarget - smile) * Math.min(1, dt * 5);
+    demon += (demonTarget - demon) * Math.min(1, dt * 4);
     const ease = Math.min(1, dt * 2.6);
     patternNames.forEach((name, i) => {
       weights[i] += ((state === name ? 1 : 0) - weights[i]) * ease;
@@ -1537,19 +1680,23 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
     gl.uniform1f(uTime, time);
     const r = rig?.current;
     // The head does most of the looking; the shoulders follow a little.
+    // Keep the splash word cloud completely flat and unrotated (form = 0);
+    // the figure pose eases in together with the morph.
     gl.uniform2f(
       uHead,
-      headYaw + lookX * 0.5 * follow + (r?.yaw ?? 0),
-      headPitch + lookY * 0.24 * follow + (r?.pitch ?? 0),
+      (headYaw + lookX * 0.5 * follow + (r?.yaw ?? 0)) * form,
+      (headPitch + lookY * 0.24 * follow + (r?.pitch ?? 0)) * form,
     );
     gl.uniform2f(
       uBody,
-      lookX * 0.12 * follow + Math.sin(time * 0.4) * 0.05,
-      lookY * 0.05 * follow + Math.sin(time * 0.31) * 0.02,
+      (lookX * 0.12 * follow + Math.sin(time * 0.4) * 0.05) * form,
+      (lookY * 0.05 * follow + Math.sin(time * 0.31) * 0.02) * form,
     );
-    gl.uniform1f(uRoll, headRoll + (r?.roll ?? 0));
+    gl.uniform1f(uRoll, (headRoll + (r?.roll ?? 0)) * form);
     gl.uniform1f(uCrown, crown);
-    gl.uniform1f(uSmile, smile);
+    gl.uniform1f(uDemon, demon);
+    gl.uniform1f(uDark, dark);
+    gl.uniform1f(uForm, form);
     gl.uniform1f(uLevel, loud);
     const lipsNow = mouth?.current;
     gl.uniform2f(uMouth, lipsNow ? clamp(lipsNow.open, 0, 1) : -1, lipsNow ? lipsNow.wide : 1);
@@ -1611,12 +1758,37 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
       }
     },
 
-    setSmile(on) {
-      smileTarget = on ? 1 : 0;
+    setDemon(on) {
+      demonTarget = on ? 1 : 0;
       if (reduced) {
-        smile = smileTarget;
+        demon = demonTarget;
         draw();
       }
+    },
+
+    refreshWord() {
+      if (arrivalStarted) return;
+      if (!applyWordArrival()) pendingWordArrival = true;
+    },
+
+    startArrival() {
+      if (arrivalStarted) return;
+      arrivalStarted = true;
+      arrivalPaused = false;
+      arrivalElapsed = 0;
+      for (let i = 0; i < count; i++) arrivalDelays[i] = Math.random() * 0.3;
+      const ok = applyWordArrival();
+      if (splashArrival && !ok) pendingWordArrival = true;
+      if (!splashArrival) {
+        for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 6;
+      }
+      vel.fill(0);
+      form = 0;
+    },
+
+    setDark(on) {
+      dark = on ? 1 : 0;
+      if (reduced) draw();
     },
 
     ripple(strength) {
@@ -1648,6 +1820,10 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
         gl.viewport(0, 0, w, h);
       }
       frame = { width, height, cx, cy, unit };
+      if (pendingWordArrival) {
+        pendingWordArrival = false;
+        applyWordArrival();
+      }
       // Resizing clears the canvas; without a loop, redraw by hand.
       if (reduced) draw();
     },
@@ -1704,7 +1880,12 @@ const UNITS_PER_SLOT = 2.25;
  *   reactToCursor Let particles part and light up around the cursor in any
  *                 state (head still only follows while idle). Default false.
  *   crown         Draw a particle crown on the head. Default false.
- *   evilSmile     Draw an evil crescent grin on the face. Default false.
+ *   demonKing     Cursed demon king details: round blank eyes, forehead sigil,
+ *                 rising embers. Default false.
+ *   arrivalStart  Hold the assembly until true (used to sync with splash).
+ *   splashArrival Start the assembly from the splash GALXTRIA point cloud.
+ *   wideCanvas    Let the particle canvas span the viewport (no clipping of
+ *                 the splash word while it forms the figure).
  *   pulseTick     Increment to knock particles off the surface + send a ripple.
  *   className     Size and place it with this, e.g. "h-[600px] w-full" or
  *                 "absolute inset-0". The figure fills about 80% of its height.
@@ -1716,22 +1897,33 @@ export function ParticleAgent({
   followCursor = true,
   reactToCursor = false,
   crown = false,
-  evilSmile = false,
+  demonKing = false,
+  arrivalStart = true,
+  splashArrival = false,
+  wideCanvas = false,
   pulseTick = 0,
   className,
 }) {
+  const { isDark } = useTheme();
   const canvas = useRef(null);
   const slot = useRef(null);
   const engine = useRef(null);
   const pointer = useRef({ x: 0, y: 0, on: false });
   const loudness = useRef(0);
   const reduced = useReducedMotion();
+  const initialArrivalStart = useRef(arrivalStart);
 
   useEffect(() => {
     const el = canvas.current;
     const home = slot.current;
     if (!el || !home) return;
-    const figure = createFigure(el, { reduced, pointer, level: loudness });
+    const figure = createFigure(el, {
+      reduced,
+      pointer,
+      level: loudness,
+      startPaused: !initialArrivalStart.current,
+      splashArrival,
+    });
     if (!figure) return;
     engine.current = figure;
 
@@ -1751,13 +1943,19 @@ export function ParticleAgent({
     observer.observe(el);
     observer.observe(home);
     measure();
+    const stopWordSync = onSplashWord(() => figure.refreshWord());
 
     return () => {
+      stopWordSync();
       observer.disconnect();
       figure.destroy();
       engine.current = null;
     };
-  }, [reduced]);
+  }, [reduced, splashArrival]);
+
+  useLayoutEffect(() => {
+    if (arrivalStart) engine.current?.startArrival();
+  }, [arrivalStart, reduced]);
 
   useEffect(() => {
     engine.current?.setState(state);
@@ -1768,8 +1966,12 @@ export function ParticleAgent({
   }, [crown, reduced]);
 
   useEffect(() => {
-    engine.current?.setSmile(evilSmile);
-  }, [evilSmile, reduced]);
+    engine.current?.setDemon(demonKing);
+  }, [demonKing, reduced]);
+
+  useEffect(() => {
+    engine.current?.setDark(isDark);
+  }, [isDark, reduced]);
 
   // Click / tap: knock the particle cloud and send a ripple from the face.
   useEffect(() => {
@@ -1817,7 +2019,7 @@ export function ParticleAgent({
     // inset-0" or "h-[600px] w-full" both work); the inner box is what the
     // canvas is positioned against.
     <div
-      className={`overflow-hidden bg-transparent ${className ?? "relative h-[560px] w-full"}`}
+      className={`${wideCanvas ? "overflow-visible" : "overflow-hidden"} bg-transparent ${className ?? "relative h-[560px] w-full"}`}
       onPointerMove={(event) => {
         if (event.pointerType === "touch") return;
         pointer.current = { x: event.clientX, y: event.clientY, on: interactive, look: resting };
@@ -1830,7 +2032,11 @@ export function ParticleAgent({
         <canvas
           ref={canvas}
           aria-hidden
-          className="pointer-events-none absolute inset-0 h-full w-full"
+          className={`pointer-events-none absolute top-0 h-full ${
+            wideCanvas
+              ? "left-1/2 w-screen max-w-none -translate-x-1/2"
+              : "inset-0 w-full"
+          }`}
         />
         <div className="absolute inset-0 grid place-items-center">
           <div ref={slot} className="h-[80%] w-full" />

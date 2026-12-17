@@ -8,7 +8,13 @@ import { Magnetic } from './primitives.jsx'
 import { ParticleAgent } from './ParticleAgent.jsx'
 import { HeroWordParticles } from './HeroWordParticles.jsx'
 
-export function HeroAgent({ onActiveChange, proximity = false }) {
+export function HeroAgent({
+  onActiveChange,
+  proximity = false,
+  arrivalStart = true,
+  splashArrival = false,
+  wideCanvas = false,
+}) {
   const [active, setActive] = useState(false)
   const lit = active || proximity
   const [pulseTick, setPulseTick] = useState(0)
@@ -45,9 +51,12 @@ export function HeroAgent({ onActiveChange, proximity = false }) {
         followCursor={false}
         reactToCursor
         crown={!lit}
-        evilSmile
+        demonKing
+        arrivalStart={arrivalStart}
+        splashArrival={splashArrival}
+        wideCanvas={wideCanvas}
         pulseTick={pulseTick}
-        className="relative h-full w-full invert dark:invert-0"
+        className="relative h-full w-full"
       />
     </div>
   )
@@ -104,7 +113,8 @@ export function Hero({ visible }) {
     <section
       id="home"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] flex-col overflow-hidden bg-white dark:bg-[#0b0b0d] pt-24 md:pt-28"
+      data-hero-ready={visible ? 'true' : 'false'}
+      className="hero-reveal relative flex min-h-[100svh] flex-col overflow-hidden bg-white dark:bg-[#0b0b0d] pt-24 md:pt-28"
     >
       {/* Cahaya lembut dari atas, di belakang figur */}
       <div aria-hidden className="hero-toplight pointer-events-none absolute inset-x-0 top-0 z-0 h-[82svh]" />
@@ -119,7 +129,10 @@ export function Hero({ visible }) {
 
           {/* Baris: info kiri — particle agent tengah — sosmed kanan */}
           <div className="relative z-10 grid gap-8 md:grid-cols-[1fr_auto_1fr] md:gap-4 items-end">
-            <div className="rise-in order-2 md:order-1 text-center md:text-left md:pb-20" style={{ animationDelay: '300ms' }}>
+            <div
+              className="hero-side order-2 md:order-1 text-center md:text-left md:pb-20"
+              style={{ transitionDelay: visible ? '120ms' : '0ms' }}
+            >
               <p className="text-xl font-bold">{t('hero_role')}</p>
               <p className="mx-auto md:mx-0 mt-1 max-w-[280px] text-[13px] leading-relaxed text-black/55 dark:text-white/55">
                 {t('hero_tagline')}
@@ -156,13 +169,22 @@ export function Hero({ visible }) {
                 data-visible={visible ? 'true' : 'false'}
                 className="hero-portrait-enter h-full w-full"
               >
-                <div className="hero-mouse-parallax h-full w-full">
-                  <HeroAgent onActiveChange={setAgentActive} proximity={nearAgent} />
+                <div className="hero-mouse-parallax relative h-full w-full">
+                  <HeroAgent
+                    onActiveChange={setAgentActive}
+                    proximity={nearAgent}
+                    arrivalStart={visible}
+                    splashArrival
+                    wideCanvas
+                  />
                 </div>
               </div>
             </div>
 
-            <div className="rise-in order-3 flex md:justify-end justify-center md:pb-20" style={{ animationDelay: '450ms' }}>
+            <div
+              className="hero-side order-3 flex md:justify-end justify-center md:pb-20"
+              style={{ transitionDelay: visible ? '220ms' : '0ms' }}
+            >
               <div className="flex md:flex-col flex-wrap justify-center gap-2.5">
                 {SOCIALS.map((s) => (
                   <SocialPill

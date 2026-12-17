@@ -8,10 +8,10 @@ import { Skills } from './components/Skills.jsx'
 import { Work } from './components/Work.jsx'
 import { Experience } from './components/Experience.jsx'
 import { BackToTop, Contact } from './components/Contact.jsx'
-import { KineticMarquee } from './components/Marquee.jsx'
 
 export default function App() {
   const [loaded, setLoaded] = useState(false)
+  const [splashDone, setSplashDone] = useState(false)
   const [path, setPath] = useState(() => {
     try {
       return window.location.pathname
@@ -22,6 +22,7 @@ export default function App() {
   useScrollFx()
 
   const finish = useCallback(() => setLoaded(true), [])
+  const finishSplash = useCallback(() => setSplashDone(true), [])
 
   useEffect(() => {
     document.title = 'Galxtria'
@@ -41,21 +42,19 @@ export default function App() {
 
   return (
     <div className="cloud-sky relative min-h-screen text-[#111] dark:text-[#f4f2ed]">
-      {!loaded && <Splash onFinish={finish} />}
+      {!splashDone && <Splash onReveal={finish} onFinish={finishSplash} />}
       {isNotFound ? (
-        <main className={`relative z-10 transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`}>
+        <main className="relative z-10">
           <NotFound />
         </main>
       ) : (
         <>
           <Navbar loaded={loaded} />
-          <main className={`relative z-10 transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`}>
+          <main className="relative z-10">
             <Hero visible={loaded} />
-            <KineticMarquee variant="hero" />
             <Work />
             <Skills />
             <Experience />
-            <KineticMarquee variant="contact" reverse />
             <Contact />
           </main>
           <SectionDots visible={loaded} />

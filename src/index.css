@@ -416,12 +416,8 @@ html.vt-splash::view-transition-new(root) {
 
 /* ── Hero portrait: masuk halus setelah splash ── */
 .hero-portrait-enter {
-  opacity: 0;
-  transform: translateY(18px) scale(0.985);
-  transition:
-    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: 0.15s;
+  opacity: 1;
+  transform: none;
 }
 .hero-portrait-enter[data-visible="true"] {
   opacity: 1;
@@ -431,6 +427,20 @@ html.vt-splash::view-transition-new(root) {
 .hero-mouse-parallax {
   transform: translate3d(calc(var(--hero-mx, 0) * 3px), calc(var(--hero-my, 0) * 3px), 0);
   will-change: transform;
+}
+/* Sembunyikan teks samping hero selama splash; muncul halus setelah reveal. */
+.hero-side {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease,
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-reveal[data-hero-ready="true"] .hero-side {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
 }
 .hero-word-parallax {
   transform: translate3d(calc(var(--hero-mx, 0) * -2px), calc(var(--hero-my, 0) * -2px), 0);
@@ -469,6 +479,8 @@ html.vt-splash::view-transition-new(root) {
   mix-blend-mode: screen;
 }
 
+
+
 /* ── Hero particle agent: tanpa card ── */
 @media (prefers-reduced-motion: reduce) {
   .hero-portrait-enter {
@@ -480,6 +492,9 @@ html.vt-splash::view-transition-new(root) {
   .hero-word-parallax {
     transform: none;
     will-change: auto;
+  }
+  .hero-side {
+    transition: none;
   }
 }
 
@@ -1120,66 +1135,4 @@ body {
 .section-dot:hover .section-dot-tip { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .section-dot::before { transition: none; }
-}
-
-/* ── Marquee kinetik tipis sebagai pemisah section ── */
-.kinetic-marquee {
-  position: relative;
-  overflow: hidden;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  background: #fff;
-  user-select: none;
-}
-.dark .kinetic-marquee {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: #0b0b0d;
-}
-.kinetic-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: kinetic-marquee 30s linear infinite;
-  will-change: transform;
-}
-.kinetic-marquee[data-reverse="true"] .kinetic-marquee-track {
-  animation-direction: reverse;
-}
-.kinetic-marquee:hover .kinetic-marquee-track {
-  animation-play-state: paused;
-}
-.kinetic-marquee-group {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-}
-.kinetic-marquee-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 14px;
-  white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.42);
-}
-.dark .kinetic-marquee-item {
-  color: rgba(255, 255, 255, 0.42);
-}
-.kinetic-marquee-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0.55;
-}
-@keyframes kinetic-marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kinetic-marquee-track {
-    animation: none;
-  }
 }

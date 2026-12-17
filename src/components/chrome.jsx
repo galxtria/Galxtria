@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../LanguageContext.jsx'
 import { safeTrack } from '../utils/helpers.js'
+import { setSplashWord } from '../utils/splashWord.js'
 
 const DOT_SECTIONS = ['work', 'skills', 'experience', 'contact']
 
@@ -87,174 +88,155 @@ export function SectionDots({ visible }) {
   )
 }
 
-// ── Splash tipografi: nama besar fade-blur lalu meluruh jadi partikel ──
+// ── Splash tipografi: nama besar fade-blur, lalu partikel hero mengambil alih ──
 
-export function Splash({ onFinish }) {
+function sampleTitlePoints(title) {
+  if (!title) return
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const off = document.createElement('canvas')
+  off.width = vw
+  off.height = vh
+  const octx = off.getContext('2d', { willReadFrequently: true })
+  if (!octx) return
+  octx.fillStyle = '#fff'
+  octx.strokeStyle = '#fff'
+  const titleCS = getComputedStyle(title)
+  const baseSize = parseFloat(titleCS.fontSize) || 64
+  const hRect = title.getBoundingClientRect()
+  // Baseline for line-height: 1, matching the CSS text box.
+  octx.font = `${titleCS.fontWeight || '900'} ${baseSize}px ${titleCS.fontFamily || 'Archivo, Inter, system-ui, sans-serif'}`
+  const baseMetrics = octx.measureText('GALXTRIA')
+  const asc = baseMetrics.fontBoundingBoxAscent ?? baseSize * 0.8
+  const desc = baseMetrics.fontBoundingBoxDescent ?? baseSize * 0.2
+  const baseline = hRect.top + (hRect.height - (asc + desc)) / 2 + asc
+
+  // Render each span at its exact DOM position; GALX is outline, TRIA filled,
+  // so the particle word matches the splash word silhouette precisely.
+  const spans = title.querySelectorAll('span')
+  for (const span of spans) {
+    const text = span.textContent || ''
+    if (!text) continue
+    const cs = getComputedStyle(span)
+    const fontSize = parseFloat(cs.fontSize) || baseSize
+    octx.font = `${cs.fontWeight || '900'} ${fontSize}px ${cs.fontFamily || 'Archivo, Inter, system-ui, sans-serif'}`
+    octx.textAlign = 'left'
+    octx.textBaseline = 'alphabetic'
+    if ('letterSpacing' in octx) {
+      octx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing
+    }
+    const sRect = span.getBoundingClientRect()
+    if (span.classList.contains('text-outline')) {
+      const sw = parseFloat(cs.webkitTextStrokeWidth) || 2
+      octx.lineWidth = sw
+      octx.lineJoin = 'round'
+      octx.strokeText(text, sRect.left, baseline)
+    } else {
+      octx.fillText(text, sRect.left, baseline)
+    }
+  }
+
+  const data = octx.getImageData(0, 0, vw, vh).data
+  const pts = []
+  const step = vw < 640 ? 1 : 2
+  for (let y = 0; y < vh; y += step) {
+    for (let px = 0; px < vw; px += step) {
+      if (data[(y * vw + px) * 4 + 3] > 110) pts.push([px, y])
+    }
+  }
+  if (pts.length) setSplashWord(pts, vw, vh)
+}
+
+export function Splash({ onReveal, onFinish }) {
   const [show, setShow] = useState(false)
-  const [dissolve, setDissolve] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const canvasRef = useRef(null)
   const titleRef = useRef(null)
+
+  // Sampling titik huruf GALXTRIA untuk posisi awal partikel hero.
+  // Layout effect: sudah siap sebelum partikel hero pertama kali dilukis.
+  useLayoutEffect(() => {
+    let alive = true
+    const sample = () => {
+      if (alive) sampleTitlePoints(titleRef.current)
+    }
+    sample()
+    if (document.fonts?.load) {
+      document.fonts
+        .load('900 200px Archivo')
+        .then(sample)
+        .catch(() => {})
+    }
+    document.fonts?.ready?.then(sample).catch?.(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => setShow(true)))
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (reduce) {
-      const t = setTimeout(onFinish, 700)
+      const t = setTimeout(() => {
+        onReveal?.()
+        onFinish?.()
+      }, 450)
       return () => {
         cancelAnimationFrame(raf)
         clearTimeout(t)
       }
     }
-    const t1 = setTimeout(() => setDissolve(true), 760)
-    const t2 = setTimeout(() => setLeaving(true), 1280)
-    const t3 = setTimeout(onFinish, 1560)
+    // Teks tetap tampil, lalu overlay fade-out bersamaan dengan hero fade-in
+    // dan partikel mulai terbang membentuk karakter.
+    const tReveal = setTimeout(() => {
+      // Re-sample at the final, settled position of the title right before
+      // handing the word over to the hero particle canvas.
+      sampleTitlePoints(titleRef.current)
+      setLeaving(true)
+      onReveal?.()
+    }, 900)
+    const tDone = setTimeout(() => onFinish?.(), 1160)
     return () => {
       cancelAnimationFrame(raf)
-      clearTimeout(t1)
-      clearTimeout(t2)
-      clearTimeout(t3)
+      clearTimeout(tReveal)
+      clearTimeout(tDone)
     }
-  }, [onFinish])
-
-  useEffect(() => {
-    if (!dissolve) return
-    const canvas = canvasRef.current
-    const title = titleRef.current
-    if (!canvas || !title) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    canvas.width = Math.round(vw * dpr)
-    canvas.height = Math.round(vh * dpr)
-    canvas.style.width = `${vw}px`
-    canvas.style.height = `${vh}px`
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-
-    const style = getComputedStyle(title)
-    const fontSize = parseFloat(style.fontSize) || 64
-    const font = `900 ${fontSize}px ${style.fontFamily || 'Archivo, Inter, system-ui, sans-serif'}`
-    const rect = title.getBoundingClientRect()
-
-    const off = document.createElement('canvas')
-    off.width = vw
-    off.height = vh
-    const octx = off.getContext('2d', { willReadFrequently: true })
-    if (!octx) return
-    octx.fillStyle = '#fff'
-    octx.font = font
-    octx.textAlign = 'center'
-    octx.textBaseline = 'middle'
-    const chars = [...'GALXTRIA']
-    const widths = chars.map((ch) => octx.measureText(ch).width)
-    const tracking = -0.02 * fontSize
-    const total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1)
-    let x = vw / 2 - total / 2
-    const cy = rect.top + rect.height / 2
-    for (let i = 0; i < chars.length; i++) {
-      octx.fillText(chars[i], x + widths[i] / 2, cy)
-      x += widths[i] + tracking
-    }
-
-    const data = octx.getImageData(0, 0, vw, vh).data
-    const pts = []
-    const step = vw < 640 ? 3 : 4
-    for (let y = 0; y < vh; y += step) {
-      for (let px = 0; px < vw; px += step) {
-        if (data[(y * vw + px) * 4 + 3] > 120) pts.push([px, y])
-      }
-    }
-    for (let i = pts.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      const tmp = pts[i]
-      pts[i] = pts[j]
-      pts[j] = tmp
-    }
-    if (!pts.length) return
-    const count = Math.min(pts.length, vw < 640 ? 1600 : 3600)
-    const particles = []
-    for (let i = 0; i < count; i++) {
-      const [px, py] = pts[i % pts.length]
-      const ang = Math.random() * Math.PI * 2
-      const speed = 40 + Math.random() * 210
-      particles.push({
-        x: px,
-        y: py,
-        vx: Math.cos(ang) * speed,
-        vy: Math.sin(ang) * speed - 55,
-        delay: Math.random() * 0.14,
-        life: 0.5 + Math.random() * 0.55,
-        size: (vw < 640 ? 0.9 : 1.2) + Math.random() * 1.4,
-      })
-    }
-
-    const color = document.documentElement.classList.contains('dark') ? '#f4f2ed' : '#111'
-    const started = performance.now()
-    let raf = 0
-    const tick = (now) => {
-      const t = (now - started) / 1000
-      ctx.clearRect(0, 0, vw, vh)
-      ctx.fillStyle = color
-      for (const p of particles) {
-        const u = Math.max(0, Math.min(1, (t - p.delay) / p.life))
-        if (u >= 1) continue
-        const ease = 1 - (1 - u) * (1 - u)
-        const nx = p.x + p.vx * ease * 0.8
-        const ny = p.y + p.vy * ease * 0.8
-        const a = Math.pow(1 - u, 1.4)
-        if (a < 0.02) continue
-        ctx.globalAlpha = a
-        const s = p.size * (0.6 + 0.6 * (1 - u))
-        ctx.fillRect(nx - s / 2, ny - s / 2, s, s)
-      }
-      ctx.globalAlpha = 1
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [dissolve])
+  }, [onFinish, onReveal])
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white transition-opacity duration-500 ease-out dark:bg-[#0b0b0d] ${
-        leaving ? 'pointer-events-none opacity-0' : 'opacity-100'
-      }`}
+      className={`fixed inset-0 z-[100] ${leaving ? 'pointer-events-none' : ''}`}
     >
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        className={`pointer-events-none absolute inset-0 z-10 h-full w-full transition-opacity duration-150 ${
-          dissolve ? 'opacity-100' : 'opacity-0'
+      <div
+        className={`relative z-10 flex h-full w-full flex-col items-center justify-center transition-opacity duration-[260ms] ease-out ${
+          leaving ? 'opacity-0' : 'opacity-100'
         }`}
-      />
-      <h1
-        ref={titleRef}
-        aria-label="Galxtria"
-        className={`splash-brand relative z-0 whitespace-nowrap text-center font-black leading-none tracking-[-0.02em] text-[clamp(2.8rem,11.5vw,10rem)] transition-all duration-700 ease-out ${
-          show ? 'translate-y-0 opacity-100 blur-0' : 'translate-y-4 opacity-0 blur-md'
-        } ${dissolve ? '!opacity-0 !duration-150 !delay-0' : ''}`}
-        style={{ fontFamily: 'Archivo, Inter, system-ui, sans-serif', transitionDelay: dissolve ? undefined : '100ms' }}
       >
-        <span className="text-outline">GALX</span>
-        <span className="text-black dark:text-white">TRIA</span>
-      </h1>
-      <p
-        className={`mt-4 text-[12px] font-medium uppercase tracking-[0.3em] text-black/45 transition-all duration-700 ease-out dark:text-white/45 ${
-          show ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
-        } ${dissolve ? '!opacity-0 !duration-150 !delay-0' : ''}`}
-        style={{ transitionDelay: dissolve ? undefined : '220ms' }}
-      >
-        Frontend Developer
-      </p>
-      <div className={`mt-8 h-px w-40 overflow-hidden bg-black/10 transition-opacity duration-300 dark:bg-white/10 ${dissolve ? 'opacity-0' : 'opacity-100'}`}>
-        <div
-          className={`h-full w-full origin-left bg-black/60 transition-transform duration-[1000ms] ease-out dark:bg-white/60 ${
-            show ? 'scale-x-100' : 'scale-x-0'
+        {/* Judul tetap ada hanya untuk mengukur layout; yang terlihat adalah
+            partikel hero yang sudah berbentuk GALXTRIA dari awal. */}
+        <h1
+          ref={titleRef}
+          aria-hidden="true"
+          className="splash-brand pointer-events-none relative z-0 select-none whitespace-nowrap text-center font-black leading-none tracking-[-0.02em] text-[clamp(2.8rem,11.5vw,10rem)]"
+          style={{ fontFamily: 'Archivo, Inter, system-ui, sans-serif', opacity: 0, visibility: 'hidden' }}
+        >
+          <span className="text-outline">GALX</span>
+          <span className="text-black dark:text-white">TRIA</span>
+        </h1>
+        <p
+          className={`mt-4 text-[12px] font-medium uppercase tracking-[0.3em] text-black/45 transition-all duration-[600ms] ease-out dark:text-white/45 ${
+            show ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
           }`}
-        />
+          style={{ transitionDelay: '160ms' }}
+        >
+          Frontend Developer
+        </p>
+        <div className="mt-8 h-px w-40 overflow-hidden bg-black/10 dark:bg-white/10">
+          <div
+            className={`h-full w-full origin-left bg-black/60 transition-transform duration-700 ease-out dark:bg-white/60 ${
+              show ? 'scale-x-100' : 'scale-x-0'
+            }`}
+          />
+        </div>
       </div>
     </div>
   )
