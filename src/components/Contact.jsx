@@ -5,6 +5,7 @@ import { isFunCopy, safeTrack, spotMove } from '../utils/helpers.js'
 import { burstConfetti } from '../confetti.js'
 import { useReveal } from '../hooks/hooks.js'
 import { Magnetic } from './primitives.jsx'
+import { ParticleText } from './ParticleText.jsx'
 import { SocialIcon } from './Social.jsx'
 import { CvPreviewModal } from './CvModal.jsx'
 
@@ -133,20 +134,6 @@ export function Contact() {
     document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const goTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const goSection = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-  }
-
-  const footNav = [
-    { id: 'work', label: t('nav_work') },
-    { id: 'skills', label: t('nav_skills') },
-    { id: 'experience', label: t('nav_experience') },
-  ]
-
   return (
     <section id="contact" ref={ref} className="relative w-full scroll-mt-16 overflow-hidden bg-white dark:bg-[#0b0b0d]">
       <div className="relative mx-auto w-full max-w-[1400px] px-6 md:px-12 py-16 md:py-24">
@@ -207,7 +194,7 @@ export function Contact() {
                   onClick={goWork}
                   className="btn-shine inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-7 py-3.5 text-[13px] font-semibold text-black transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-12px_rgba(255,255,255,0.4)] dark:bg-black dark:text-white dark:hover:shadow-[0_16px_32px_-12px_rgba(0,0,0,0.5)]"
                 >
-                  {t('contact_cta_work')} <span aria-hidden>↗</span>
+                  <ParticleText text={t('contact_cta_work')} /> <span aria-hidden>↗</span>
                 </button>
               </Magnetic>
               <Magnetic>
@@ -226,34 +213,6 @@ export function Contact() {
               {cvOpen && createPortal(<CvPreviewModal onClose={() => setCvOpen(false)} />, document.body)}
             </div>
           </div>
-        </div>
-
-        <div className="flex flex-col items-center justify-between gap-3 pt-8 pb-2 sm:flex-row">
-          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-black/30 dark:text-white/30">
-            © {new Date().getFullYear()} Galxtria
-          </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-black/30 dark:text-white/30">
-            Denpasar, ID
-          </p>
-          <nav aria-label="Footer" className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.25em] text-black/30 dark:text-white/30">
-            {footNav.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => goSection(l.id)}
-                className="transition-colors hover:text-black dark:hover:text-white"
-              >
-                {l.label}
-              </button>
-            ))}
-            <button
-              onClick={goTop}
-              aria-label={t('back_top')}
-              title={t('back_top')}
-              className="transition-colors hover:text-black dark:hover:text-white"
-            >
-              <span aria-hidden>↑</span>
-            </button>
-          </nav>
         </div>
       </div>
     </section>

@@ -70,6 +70,12 @@ export function useScrollFx() {
           el.style.transform = `translateY(${(c * -6).toFixed(2)}%)`
         })
       }
+      document.querySelectorAll('.ghost-year').forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (r.bottom < -100 || r.top > vh + 100) return
+        const off = (r.top + r.height / 2 - vh / 2) / vh
+        el.style.translate = `0 ${(-off * 28).toFixed(1)}px`
+      })
       const hero = document.getElementById('home')
       if (hero && !mobile) {
         const hr = hero.getBoundingClientRect()

@@ -751,7 +751,7 @@ void main() {
           CHIN + 0.72 + gemTip + 0.012,
           sin(gemAng) * 0.44 * gemFlare
         ) + gemOff;
-        float gemTwinkle = 0.82 + 0.18 * sin(uTime * 2.2 + gemIdx * 1.7);
+        float gemTwinkle = 0.78 + 0.22 * pow(0.5 + 0.5 * sin(uTime * 2.2 + gemIdx * 1.7), 5.0);
         float gemFacing = smoothstep(-0.018, 0.018, gemOff.z);
         trail = uCrown * (0.42 + 0.36 * gemFacing) * gemTwinkle;
       } else if (aSeed.z > 0.84) {
@@ -1664,6 +1664,7 @@ const UNITS_PER_SLOT = 2.25;
  *   level         Loudness 0..1 for the "voice" state, e.g. from a microphone.
  *   followCursor  Turn the head toward the cursor while idle. Default true.
  *   crown         Draw a particle crown on the head. Default false.
+ *   pulseTick     Increment to knock particles off the surface + send a ripple.
  *   className     Size and place it with this, e.g. "h-[600px] w-full" or
  *                 "absolute inset-0". The figure fills about 80% of its height.
  */
@@ -1673,6 +1674,7 @@ export function ParticleAgent({
   level,
   followCursor = true,
   crown = false,
+  pulseTick = 0,
   className,
 }) {
   const canvas = useRef(null);
@@ -1721,6 +1723,13 @@ export function ParticleAgent({
   useEffect(() => {
     engine.current?.setCrown(crown);
   }, [crown, reduced]);
+
+  // Click / tap: knock the particle cloud and send a ripple from the face.
+  useEffect(() => {
+    if (!pulseTick) return;
+    engine.current?.pulse();
+    engine.current?.ripple(1.2);
+  }, [pulseTick]);
 
   // Loudness: the caller's, or a made-up voice of syllables inside phrases.
   useEffect(() => {

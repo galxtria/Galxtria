@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { useScrollFx } from './hooks/hooks.js'
 import { SectionDots, Splash } from './components/chrome.jsx'
 import { NotFound } from './components/NotFound.jsx'
@@ -23,30 +22,6 @@ export default function App() {
 
   const finish = useCallback(() => setLoaded(true), [])
 
-  const handleMorph = useCallback(() => {
-    if (typeof document.startViewTransition !== 'function') return false
-    let reduce = false
-    try {
-      reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    } catch { /* abaikan */ }
-    if (reduce) return false
-
-    let transition
-    try {
-      transition = document.startViewTransition(() => {
-        document.documentElement.classList.add('vt-splash')
-        flushSync(() => setLoaded(true))
-      })
-    } catch {
-      return false
-    }
-    transition.ready?.catch?.(() => {})
-    transition.finished
-      .catch(() => {})
-      .finally(() => document.documentElement.classList.remove('vt-splash'))
-    return true
-  }, [])
-
   useEffect(() => {
     document.title = 'Galxtria'
   }, [])
@@ -65,7 +40,7 @@ export default function App() {
 
   return (
     <div className="cloud-sky relative min-h-screen text-[#111] dark:text-[#f4f2ed]">
-      {!loaded && <Splash onFinish={finish} onMorph={handleMorph} />}
+      {!loaded && <Splash onFinish={finish} />}
       {isNotFound ? (
         <main className={`relative z-10 transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`}>
           <NotFound />

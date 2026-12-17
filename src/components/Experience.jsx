@@ -49,7 +49,7 @@ export function Experience() {
   const { t } = useLang()
 
   return (
-    <section id="experience" ref={ref} className="relative flex min-h-screen w-full flex-col justify-center overflow-hidden bg-[#131315] text-white dark:bg-[#e9e6e0] dark:text-[#161614]">
+    <section id="experience" ref={ref} className="relative flex min-h-screen w-full flex-col justify-center overflow-x-clip bg-[#131315] text-white dark:bg-[#e9e6e0] dark:text-[#161614]">
       <span data-reveal="fade" aria-hidden className="watermark pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 whitespace-nowrap text-[clamp(3.5rem,11vw,8rem)] font-black tracking-tight text-white/[0.05] dark:text-black/[0.06]">
         BACKGROUND
       </span>
@@ -70,8 +70,8 @@ export function Experience() {
 
         <div className="mx-auto mt-10 md:mt-14 grid w-full max-w-6xl gap-10 md:grid-cols-2 md:gap-14">
           <div data-reveal>
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/40 dark:text-black/50">{t('exp_edu')}</p>
-            <ul data-timeline className="relative mt-8">
+            <p className="sticky top-24 z-10 -mx-2 mb-2 w-fit rounded-full bg-[#131315]/90 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-white/50 backdrop-blur dark:bg-[#e9e6e0]/90 dark:text-black/60">{t('exp_edu')}</p>
+            <ul data-timeline className="relative mt-4">
               <span aria-hidden className="timeline-progress" />
               {EDUCATION.map((item, i) => (
                 <TimelineItem key={item.id} item={item} first={i === 0} />
@@ -79,8 +79,8 @@ export function Experience() {
             </ul>
           </div>
           <div data-reveal>
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/40 dark:text-black/50">{t('exp_exp')}</p>
-            <ul data-timeline className="relative mt-8">
+            <p className="sticky top-24 z-10 -mx-2 mb-2 w-fit rounded-full bg-[#131315]/90 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-white/50 backdrop-blur dark:bg-[#e9e6e0]/90 dark:text-black/60">{t('exp_exp')}</p>
+            <ul data-timeline className="relative mt-4">
               <span aria-hidden className="timeline-progress" />
               {WORK_EXPERIENCE.map((item, i) => (
                 <TimelineItem key={item.id} item={item} first={i === 0} />

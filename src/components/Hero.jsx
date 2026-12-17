@@ -8,8 +8,9 @@ import { Magnetic } from './primitives.jsx'
 import { ParticleAgent } from './ParticleAgent.jsx'
 import { HeroWordParticles } from './HeroWordParticles.jsx'
 
-export function HeroAgent({ onActiveChange, active: activeProp }) {
+export function HeroAgent({ onActiveChange }) {
   const [active, setActive] = useState(false)
+  const [pulseTick, setPulseTick] = useState(0)
   const timer = useRef(null)
 
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -26,9 +27,11 @@ export function HeroAgent({ onActiveChange, active: activeProp }) {
 
   const handleLeave = () => setBoth(false)
 
-  // Fallback touch: tap aktifkan status 1.5 detik
+  // Klik: knock partikel + ripple; di touch juga tampilkan teks 1.5 detik.
   const handleClick = () => {
-    if (window.matchMedia?.('(hover: hover)').matches) return
+    setPulseTick((n) => n + 1)
+    const canHover = window.matchMedia?.('(hover: hover)').matches
+    if (canHover && active) return
     setBoth(true)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setBoth(false), 1500)
@@ -45,7 +48,8 @@ export function HeroAgent({ onActiveChange, active: activeProp }) {
       <ParticleAgent
         state="error"
         followCursor={false}
-        crown={!activeProp}
+        crown={!active}
+        pulseTick={pulseTick}
         className="relative h-full w-full invert dark:invert-0"
       />
     </div>
@@ -63,6 +67,8 @@ export function Hero({ visible }) {
     <section id="home" className="relative flex min-h-[100svh] flex-col overflow-hidden bg-white dark:bg-[#0b0b0d] pt-24 md:pt-28">
       {/* Cahaya lembut dari atas, di belakang figur */}
       <div aria-hidden className="hero-toplight pointer-events-none absolute inset-x-0 top-0 z-0 h-[82svh]" />
+      {/* Grain halus supaya latar tidak terasa flat */}
+      <div aria-hidden className="hero-grain pointer-events-none absolute inset-0 z-[1]" />
       <div className="flex w-full flex-1 flex-col justify-center px-4 md:px-8">
         <div className="relative mx-auto w-full max-w-[1400px]">
           <h1 className="sr-only">Galxtria — Frontend Developer</h1>
@@ -109,7 +115,7 @@ export function Hero({ visible }) {
                 data-visible={visible ? 'true' : 'false'}
                 className="hero-portrait-enter h-full w-full"
               >
-                <HeroAgent onActiveChange={setAgentActive} active={agentActive} />
+                <HeroAgent onActiveChange={setAgentActive} />
               </div>
             </div>
 

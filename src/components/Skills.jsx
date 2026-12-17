@@ -1,6 +1,6 @@
 import { useLang, localize } from '../LanguageContext.jsx'
-import { SKILLS } from '../data/portfolio.js'
-import { safeTrack, techUsage } from '../utils/helpers.js'
+import { PROJECTS, SKILLS } from '../data/portfolio.js'
+import { matchesTechFilter, safeTrack, techUsage } from '../utils/helpers.js'
 import { useReveal } from '../hooks/hooks.js'
 
 export function SkillPills({ items }) {
@@ -18,6 +18,7 @@ export function SkillPills({ items }) {
     <div className="flex flex-wrap gap-2">
       {items.map((s) => {
         const n = s.core ? techUsage(s.name) : 0
+        const related = PROJECTS.filter((p) => matchesTechFilter(p, s.name))
         const cls = `skill-pill inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[12px] font-medium transition-all duration-300 ${
           s.core
             ? 'border-black/25 bg-zinc-100 text-black/85 hover:-translate-y-0.5 hover:border-black/40 dark:border-white/25 dark:bg-white/15 dark:text-white/90 dark:hover:border-white/40'
@@ -50,13 +51,25 @@ export function SkillPills({ items }) {
             {n > 0 && <span className="font-mono text-[10px] opacity-50">· {t('skills_projects', { n })}</span>}
           </>
         )
-        return n > 0 ? (
-          <button key={s.name} onClick={() => goWorkWithTech(s.name)} title={t('contact_cta_work')} className={cls}>
-            {body}
-          </button>
-        ) : (
-          <span key={s.name} className={cls}>
-            {body}
+        return (
+          <span key={s.name} className="skill-pill-wrap group/skill relative inline-flex">
+            {n > 0 ? (
+              <button onClick={() => goWorkWithTech(s.name)} title={t('contact_cta_work')} className={cls}>
+                {body}
+              </button>
+            ) : (
+              <span className={cls}>{body}</span>
+            )}
+            {related.length > 0 && (
+              <span role="tooltip" className="skill-tip">
+                <span className="mb-1 block font-mono text-[9px] uppercase tracking-[0.18em] text-black/40 dark:text-white/40">
+                  {t('skills_projects', { n: related.length })}
+                </span>
+                <span className="block text-[11px] font-semibold leading-snug text-black/80 dark:text-white/85">
+                  {related.map((p) => p.short).join(' · ')}
+                </span>
+              </span>
+            )}
           </span>
         )
       })}
