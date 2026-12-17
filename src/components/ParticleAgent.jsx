@@ -491,8 +491,6 @@ void main() {
   // Demon details glow brighter once the crown has dissolved on hover and
   // ease in as the splash word settles into the figure.
   float demonLit = uDemon * mix(0.85, 1.25, 1.0 - uCrown) * smoothstep(0.08, 0.75, uForm);
-  // Dedicated eye grains light up as slanted demon slits.
-  float demonEyeLight = 0.0;
 
   // LISTENING — the face warms a little.
   glow += uListen * head * front * 0.16;
@@ -588,9 +586,9 @@ void main() {
   float gaze = (stop - 0.5) * 0.05 * uEyes;
   vec3 home = aPos;
   if (isEye > 0.5) {
-    // Classic reading eyes collapse to a slit at EYE.y; demon eyes and the
-    // splash word cloud keep their actual arriving position until shaped.
-    float keep = max(1.0 - smoothstep(0.0, 0.2, uForm), uDemon);
+    // Classic reading eyes collapse to a slit at EYE.y; the splash word cloud
+    // keeps them at their arriving position while the figure is forming.
+    float keep = 1.0 - smoothstep(0.0, 0.2, uForm);
     float classicY = EYE.y + (home.y - EYE.y) * open;
     home.y = mix(classicY, home.y, keep);
     home.x += gaze * (1.0 - keep);
@@ -642,41 +640,9 @@ void main() {
   float mouthY = abs(aPos.y - (CHIN + 0.3));
   glow += uSpeak * step(mouthY, wave) * front * surface * mix(1.3, 0.6, spoken);
 
-  // CURSED DEMON KING — wide round eyes with a blank empty stare, and a
-  // forehead sigil.
+  // CURSED DEMON KING — faceless figure with a forehead sigil.
   {
-    // The dedicated eye grains fill two wide circular eyes: brighter at the
-    // rim and dimmer toward the hollow centre, with no pupil — a flat empty
-    // stare.
-    if (isEye > 0.5) {
-      float eside = sign(home.x + 0.0001);
-      float eyeR = 0.072;
-      float eAng = aSeed.x * 6.28318;
-      float eRad = sqrt(aSeed.y) * eyeR;
-      float ex = eside * EYE.x + cos(eAng) * eRad;
-      float ey = EYE.y + 0.012 + sin(eAng) * eRad;
-      float eyeForm = uDemon * uForm;
-      home.x = mix(home.x, ex, eyeForm);
-      home.y = mix(home.y, ey, eyeForm);
-      home.z += 0.007 * eyeForm;
-      float ring = eRad / eyeR;
-      float blank = mix(0.32, 1.0, smoothstep(0.28, 0.92, ring));
-      demonEyeLight = demonLit * blank * (0.9 + 0.1 * sin(uTime * 1.9 + eside * 0.8));
-      accent = max(accent, demonLit * (0.68 + 0.32 * smoothstep(0.3, 0.95, ring)));
-    }
-
-    // Surface grains around each eye socket glow faintly, outlining the wide
-    // round stare.
-    vec2 eyeC = vec2(sign(aPos.x + 0.0001) * EYE.x, EYE.y + 0.012);
-    float eyeR = 0.072;
-    float eyeD = distance(aPos.xy, eyeC);
-    float eyeRim = exp(-pow((eyeD - eyeR) * 26.0, 2.0));
-    float eyeHalo = exp(-pow(max(eyeD - eyeR, 0.0) * 22.0, 2.0))
-      * (1.0 - smoothstep(eyeR * 1.6, eyeR * 2.6, eyeD));
-    glow += demonLit * front * head * surface * (eyeRim * 0.45 + eyeHalo * 0.25);
-    accent = max(accent, demonLit * front * head * surface * eyeRim * 0.6);
-
-    // Diamond sigil on the forehead, between the eyes and crown band.
+    // Diamond sigil on the forehead, between the crown band and face.
     float sigCenter = CHIN + 0.63;
     float sigU = aPos.x / 0.085;
     float sigV = (aPos.y - sigCenter) / 0.075;
@@ -1128,7 +1094,7 @@ void main() {
   light += glow + near * 0.45;
   // A feature gives its own light and takes none from the scene: dark until
   // its state is on, then full.
-  light = mix(light, max(0.8 * open * core, demonEyeLight), isEye);
+  light = mix(light, 0.8 * open * core, isEye);
   // Asleep: most of the light goes out, and what is left breathes.
   light *= mix(1.0, 0.3 + 0.14 * sin(uTime * 1.2), uSleep);
   light *= fade;
@@ -1880,8 +1846,8 @@ const UNITS_PER_SLOT = 2.25;
  *   reactToCursor Let particles part and light up around the cursor in any
  *                 state (head still only follows while idle). Default false.
  *   crown         Draw a particle crown on the head. Default false.
- *   demonKing     Cursed demon king details: round blank eyes, forehead sigil,
- *                 rising embers. Default false.
+ *   demonKing     Cursed demon king details: forehead sigil and rising embers.
+ *                 Default false.
  *   arrivalStart  Hold the assembly until true (used to sync with splash).
  *   splashArrival Start the assembly from the splash GALXTRIA point cloud.
  *   wideCanvas    Let the particle canvas span the viewport (no clipping of
