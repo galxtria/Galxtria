@@ -433,6 +433,81 @@ html.vt-splash::view-transition-new(root) {
   transform: translate3d(calc(var(--hero-mx, 0) * 3px), calc(var(--hero-my, 0) * 3px), 0);
   will-change: transform;
 }
+/* ── Aura Cursed Demon King: halo berdenyut + pusaran asap monokrom ── */
+.hero-aura {
+  position: absolute;
+  inset: -16% -18%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-aura::before {
+  content: '';
+  position: absolute;
+  inset: 6% 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 56%,
+    rgba(0, 0, 0, 0.25) 0%,
+    rgba(0, 0, 0, 0.1) 44%,
+    transparent 72%
+  );
+  filter: blur(22px);
+  animation: aura-pulse 5.6s ease-in-out infinite;
+}
+.dark .hero-aura::before {
+  background: radial-gradient(
+    ellipse at 50% 56%,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.12) 44%,
+    transparent 72%
+  );
+}
+.hero-aura::after {
+  content: '';
+  position: absolute;
+  inset: 8% 12%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(0, 0, 0, 0.3) 32deg,
+    transparent 78deg,
+    rgba(0, 0, 0, 0.19) 128deg,
+    transparent 186deg,
+    rgba(0, 0, 0, 0.27) 250deg,
+    transparent 318deg
+  );
+  filter: blur(20px);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 32%, #000 56%, transparent 82%);
+  mask-image: radial-gradient(closest-side, transparent 32%, #000 56%, transparent 82%);
+  animation: aura-spin 18s linear infinite;
+  opacity: 0.85;
+}
+.dark .hero-aura::after {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.36) 32deg,
+    transparent 78deg,
+    rgba(255, 255, 255, 0.2) 128deg,
+    transparent 186deg,
+    rgba(255, 255, 255, 0.3) 250deg,
+    transparent 318deg
+  );
+}
+.hero-aura[data-lit="true"] {
+  opacity: 1;
+  transform: scale(1.06);
+}
+@keyframes aura-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes aura-pulse {
+  0%, 100% { opacity: 0.82; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
 /* Sembunyikan teks samping hero selama splash; muncul halus setelah reveal. */
 .hero-side {
   opacity: 0;
@@ -499,6 +574,12 @@ html.vt-splash::view-transition-new(root) {
     will-change: auto;
   }
   .hero-side {
+    transition: none;
+  }
+  .hero-aura,
+  .hero-aura::before,
+  .hero-aura::after {
+    animation: none;
     transition: none;
   }
 }

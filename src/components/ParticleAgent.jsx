@@ -729,27 +729,31 @@ void main() {
   accent = max(accent, uCrown * surface * crownSpill * 0.35);
 
   float trail = 0.0;
+  float emberGrain = 0.0;
   if (isRing > 0.5) {
-    if (uDemon > 0.001 && aSeed.z < 0.06) {
-      // CURSED EMBERS — ash motes spiral upward around the figure and fade
-      // out above the head.
+    float emberSel = fract(aSeed.x * 17.3 + aSeed.y * 5.7);
+    if (uDemon > 0.001 && emberSel < 0.09) {
+      // CURSED EMBERS — ash and pale flame motes swirl around the silhouette
+      // (outside the face) and rise toward the crown.
       float eT = fract(
-        uTime * (0.05 + 0.08 * fract(aSeed.y * 7.1)) + fract(aSeed.z * 53.7)
+        uTime * (0.06 + 0.1 * fract(aSeed.y * 7.1)) + fract(aSeed.z * 53.7)
       );
-      float eFade = sin(eT * 3.14159);
-      float eAng = aSeed.x * 6.283 + eT * 1.8;
-      float eRad = mix(1.0, 0.26, eT) * (0.55 + 0.55 * fract(aSeed.y * 3.7));
-      float eBase = mix(-0.95, 0.72, fract(aSeed.z * 17.3));
+      float eFade = pow(max(sin(eT * 3.14159), 0.0), 0.72);
+      float eDir = aSeed.z > 0.5 ? 1.0 : -1.0;
+      float eAng = aSeed.x * 6.283 + eT * 2.2 * eDir;
+      float eRad = mix(1.16, 0.62, eT) * (0.72 + 0.48 * fract(aSeed.y * 3.7));
+      float eBase = mix(-0.92, 0.62, fract(aSeed.z * 17.3));
       home = vec3(
         cos(eAng) * eRad,
-        CHIN + eBase + eT * 0.55,
+        CHIN + eBase + eT * 0.6,
         sin(eAng) * eRad * 0.8
       );
-      float eFlick = 0.6 + 0.4 * sin(uTime * 4.0 + aSeed.y * 31.0);
-      trail = uDemon * eFade * eFlick * (0.32 + 0.4 * fract(aSeed.x * 9.1));
-      accent = max(accent, uDemon * eFade * 0.95);
+      float eFlick = 0.72 + 0.28 * sin(uTime * 4.0 + aSeed.y * 31.0);
+      trail = uDemon * eFade * eFlick * (0.34 + 0.36 * fract(aSeed.x * 9.1));
+      accent = max(accent, uDemon * eFade * 0.85);
       trail *= mix(0.55, 1.0, smoothstep(-0.3, 0.2, home.z));
       home = mix(aPos, home, smoothstep(0.0, 1.0, uForm));
+      emberGrain = 1.0;
     } else if (uCrown > 0.001) {
       // CROWN — worn on the forehead: the band wraps the head at forehead
       // height, wider than the skull, so the front sits clearly in front of
@@ -1188,6 +1192,7 @@ void main() {
   float grainTwinkle = 0.66 + 0.34 * sin(uTime * 2.6 + aSeed.x * 37.0 + aSeed.y * 17.0);
   light *= mix(1.0, grainTwinkle, wordMode);
   gl_PointSize *= mix(0.62, 1.0, smoothstep(0.0, 0.45, uForm));
+  gl_PointSize *= 1.0 + emberGrain * (0.22 + 0.34 * aSeed.z) * smoothstep(0.08, 0.5, uForm);
   vAlpha = clamp(light, 0.0, 1.0);
 }
 `;
