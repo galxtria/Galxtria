@@ -170,7 +170,6 @@ export function Hero({ visible }) {
                 className="hero-portrait-enter h-full w-full"
               >
                 <div className="hero-mouse-parallax relative h-full w-full">
-                  <div aria-hidden data-lit={wordActive ? 'true' : 'false'} className="hero-aura" />
                   <HeroAgent
                     onActiveChange={setAgentActive}
                     proximity={nearAgent}
