@@ -1890,7 +1890,13 @@ export function ParticleAgent({
       startPaused: !initialArrivalStart.current,
       splashArrival,
     });
-    if (!figure) return;
+    if (!figure) {
+      // WebGL/shader unavailable: let the splash show its solid title again
+      // instead of leaving a blank screen.
+      document.documentElement.classList.add("webgl-failed");
+      return;
+    }
+    document.documentElement.classList.remove("webgl-failed");
     engine.current = figure;
 
     const measure = () => {
@@ -2000,7 +2006,7 @@ export function ParticleAgent({
           aria-hidden
           className={`pointer-events-none absolute top-0 h-full ${
             wideCanvas
-              ? "left-1/2 w-screen max-w-none -translate-x-1/2"
+              ? "left-1/2 w-[min(100vw,1100px)] max-w-none -translate-x-1/2"
               : "inset-0 w-full"
           }`}
         />

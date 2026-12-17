@@ -336,6 +336,11 @@ html.vt-project::view-transition-new(root) {
 .splash-brand {
   view-transition-name: brand;
 }
+/* Fallback: kalau WebGL gagal, tampilkan lagi judul solid splash. */
+html.webgl-failed .splash-brand {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
 html.vt-splash .hero-title {
   view-transition-name: brand;
 }
