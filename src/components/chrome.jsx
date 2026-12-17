@@ -7,6 +7,7 @@ const DOT_SECTIONS = ['work', 'skills', 'experience', 'contact']
 export function SectionDots({ visible }) {
   const [current, setCurrent] = useState('work')
   const fillRef = useRef(null)
+  const thumbRef = useRef(null)
   const { t } = useLang()
 
   useEffect(() => {
@@ -16,7 +17,14 @@ export function SectionDots({ visible }) {
       raf = 0
       const max = document.documentElement.scrollHeight - window.innerHeight
       const p = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0
-      if (fillRef.current) fillRef.current.style.transform = `scaleY(${p.toFixed(4)})`
+      const fill = fillRef.current
+      if (fill) {
+        fill.style.transform = `scaleY(${p.toFixed(4)})`
+        const h = fill.parentElement?.clientHeight || 0
+        if (thumbRef.current) {
+          thumbRef.current.style.transform = `translate3d(-50%, ${(p * h - 2.5).toFixed(1)}px, 0)`
+        }
+      }
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
@@ -60,6 +68,7 @@ export function SectionDots({ visible }) {
       <span aria-hidden className="section-dots-track">
         <span ref={fillRef} className="section-dots-fill" />
       </span>
+      <span ref={thumbRef} aria-hidden className="section-dots-thumb" />
       {DOT_SECTIONS.map((id) => (
         <button
           key={id}

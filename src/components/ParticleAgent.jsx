@@ -375,6 +375,7 @@ uniform float uHalo;
 uniform float uHaloStyle;   // which ring: see the HALO block
 uniform float uCrown;       // 1: shape the ring particles into a crown on the head
 uniform float uSpeak;
+uniform float uSmile;    // 1: draw an evil crescent grin on the face
 uniform float uGlitch;
 uniform float uSleep;
 uniform float uShed;
@@ -624,6 +625,28 @@ void main() {
   float wave = mix(waveform, slit, spoken);
   float mouthY = abs(aPos.y - (CHIN + 0.3));
   glow += uSpeak * step(mouthY, wave) * front * surface * mix(1.3, 0.6, spoken);
+
+  // EVIL SMILE — a wide, crooked crescent grin pulled from the surface of
+  // the lower face. Grains near the arc are drawn onto it and lit while the
+  // surrounding mouth area stays dark, so it reads as a sharp, knowing smirk.
+  float grinU = aPos.x / 0.27;
+  float grinSpan = 1.0 - smoothstep(0.92, 1.08, abs(grinU));
+  float grinArcY = CHIN + 0.29
+    + 0.082 * grinU * grinU * (0.72 + 0.28 * grinU * grinU)
+    + 0.014 * grinU;
+  float grinDy = aPos.y - grinArcY;
+  float grinFace = front * head * surface * grinSpan;
+  float grinPull = exp(-(grinDy * grinDy) * 170.0);
+  float grinDrawn = uSmile * grinFace * grinPull;
+  home.y -= grinDy * grinDrawn * 0.9;
+  float grinAfter = home.y - grinArcY;
+  float grinCore = exp(-(grinAfter * grinAfter) * 2200.0);
+  float grinHalo = exp(-(grinDy * grinDy) * 55.0);
+  float grinPulse = 0.9 + 0.1 * sin(uTime * 1.6 + aPos.x * 9.0);
+  glow += uSmile * (
+    grinFace * grinCore * 1.1 * grinPulse
+    + front * head * surface * grinHalo * 0.15
+  );
 
   // ERROR — the figure is cut into slices, and a few at a time slip
   // sideways and flare, several times a second.
@@ -1361,6 +1384,7 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
   const uRipple = uniform("uRipple");
   const uLevel = uniform("uLevel");
   const uMouth = uniform("uMouth");
+  const uSmile = uniform("uSmile");
   const uHaloStyle = uniform("uHaloStyle");
   const uCrown = uniform("uCrown");
   const uArm = ["uArmA0", "uArmA1", "uArmB0", "uArmB1", "uArmC0", "uArmC1", "uRect0", "uRect1"].map(uniform);
@@ -1405,6 +1429,8 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
   let loud = 0;
   let crown = 0;
   let crownTarget = 0;
+  let smile = 0;
+  let smileTarget = 0;
 
   const step = (dt) => {
     // Springs.
@@ -1422,6 +1448,7 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
     // State weights and pose.
     // States blend over about half a second: a change of state is never a cut.
     crown += (crownTarget - crown) * Math.min(1, dt * (crownTarget > crown ? 6 : 4));
+    smile += (smileTarget - smile) * Math.min(1, dt * 5);
     const ease = Math.min(1, dt * 2.6);
     patternNames.forEach((name, i) => {
       weights[i] += ((state === name ? 1 : 0) - weights[i]) * ease;
@@ -1439,7 +1466,7 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
 
     // The pointer, converted from viewport pixels to shape units around the
     // figure's centre. Read the rect every frame: the page can scroll.
-    const { x, y, on } = pointer.current;
+    const { x, y, on, look } = pointer.current;
     const rect = canvas.getBoundingClientRect();
     const ux = (x - rect.left - frame.cx) / frame.unit;
     const uy = -(y - rect.top - frame.cy) / frame.unit;
@@ -1450,10 +1477,12 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
       pointerY += (uy - pointerY) * quick;
     }
     // Where the head looks: toward the pointer, lazily, and back to centre
-    // once it has left.
+    // once it has left. Particle repulsion/glow follows `on`, while the head
+    // turn follows `look` (only while the agent is at rest).
+    const lookOn = on && look !== false;
     const lazy = Math.min(1, dt * 3);
-    lookX += ((on ? clamp(ux / 3.5, -1, 1) : 0) - lookX) * lazy;
-    lookY += ((on ? clamp(-uy / 3, -1, 1) : 0) - lookY) * lazy;
+    lookX += ((lookOn ? clamp(ux / 3.5, -1, 1) : 0) - lookX) * lazy;
+    lookY += ((lookOn ? clamp(-uy / 3, -1, 1) : 0) - lookY) * lazy;
 
     rippleAge += dt;
   };
@@ -1520,6 +1549,7 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
     );
     gl.uniform1f(uRoll, headRoll + (r?.roll ?? 0));
     gl.uniform1f(uCrown, crown);
+    gl.uniform1f(uSmile, smile);
     gl.uniform1f(uLevel, loud);
     const lipsNow = mouth?.current;
     gl.uniform2f(uMouth, lipsNow ? clamp(lipsNow.open, 0, 1) : -1, lipsNow ? lipsNow.wide : 1);
@@ -1577,6 +1607,14 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth }) {
       crownTarget = on ? 1 : 0;
       if (reduced) {
         crown = crownTarget;
+        draw();
+      }
+    },
+
+    setSmile(on) {
+      smileTarget = on ? 1 : 0;
+      if (reduced) {
+        smile = smileTarget;
         draw();
       }
     },
@@ -1663,7 +1701,10 @@ const UNITS_PER_SLOT = 2.25;
  *   state         What the agent is doing. Changes cross-fade. Default "idle".
  *   level         Loudness 0..1 for the "voice" state, e.g. from a microphone.
  *   followCursor  Turn the head toward the cursor while idle. Default true.
+ *   reactToCursor Let particles part and light up around the cursor in any
+ *                 state (head still only follows while idle). Default false.
  *   crown         Draw a particle crown on the head. Default false.
+ *   evilSmile     Draw an evil crescent grin on the face. Default false.
  *   pulseTick     Increment to knock particles off the surface + send a ripple.
  *   className     Size and place it with this, e.g. "h-[600px] w-full" or
  *                 "absolute inset-0". The figure fills about 80% of its height.
@@ -1673,7 +1714,9 @@ export function ParticleAgent({
   state = "idle",
   level,
   followCursor = true,
+  reactToCursor = false,
   crown = false,
+  evilSmile = false,
   pulseTick = 0,
   className,
 }) {
@@ -1724,6 +1767,10 @@ export function ParticleAgent({
     engine.current?.setCrown(crown);
   }, [crown, reduced]);
 
+  useEffect(() => {
+    engine.current?.setSmile(evilSmile);
+  }, [evilSmile, reduced]);
+
   // Click / tap: knock the particle cloud and send a ripple from the face.
   useEffect(() => {
     if (!pulseTick) return;
@@ -1754,11 +1801,16 @@ export function ParticleAgent({
     return () => cancelAnimationFrame(raf);
   }, [state, level]);
 
-  // The head follows the cursor only at rest.
+  // The head follows the cursor only at rest; particle reaction is opt-in
+  // independently so it works in other states too.
   const resting = followCursor && state === "idle";
+  const interactive = resting || reactToCursor;
   useEffect(() => {
-    if (!resting) pointer.current = { ...pointer.current, on: false };
+    if (!resting) pointer.current = { ...pointer.current, look: false };
   }, [resting]);
+  useEffect(() => {
+    if (!interactive) pointer.current = { ...pointer.current, on: false };
+  }, [interactive]);
 
   return (
     // The root takes only the caller's size and position (so "absolute
@@ -1768,10 +1820,10 @@ export function ParticleAgent({
       className={`overflow-hidden bg-transparent ${className ?? "relative h-[560px] w-full"}`}
       onPointerMove={(event) => {
         if (event.pointerType === "touch") return;
-        pointer.current = { x: event.clientX, y: event.clientY, on: resting };
+        pointer.current = { x: event.clientX, y: event.clientY, on: interactive, look: resting };
       }}
       onPointerLeave={() => {
-        pointer.current = { ...pointer.current, on: false };
+        pointer.current = { ...pointer.current, on: false, look: false };
       }}
     >
       <div className="relative h-full w-full">

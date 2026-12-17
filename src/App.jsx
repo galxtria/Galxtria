@@ -8,6 +8,7 @@ import { Skills } from './components/Skills.jsx'
 import { Work } from './components/Work.jsx'
 import { Experience } from './components/Experience.jsx'
 import { BackToTop, Contact } from './components/Contact.jsx'
+import { KineticMarquee } from './components/Marquee.jsx'
 
 export default function App() {
   const [loaded, setLoaded] = useState(false)
@@ -50,9 +51,11 @@ export default function App() {
           <Navbar loaded={loaded} />
           <main className={`relative z-10 transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`}>
             <Hero visible={loaded} />
+            <KineticMarquee variant="hero" />
             <Work />
             <Skills />
             <Experience />
+            <KineticMarquee variant="contact" reverse />
             <Contact />
           </main>
           <SectionDots visible={loaded} />

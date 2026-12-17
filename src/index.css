@@ -427,6 +427,15 @@ html.vt-splash::view-transition-new(root) {
   opacity: 1;
   transform: none;
 }
+/* Parallax halus mengikuti mouse: figur dan tulisan partikel bergeser 2–3px */
+.hero-mouse-parallax {
+  transform: translate3d(calc(var(--hero-mx, 0) * 3px), calc(var(--hero-my, 0) * 3px), 0);
+  will-change: transform;
+}
+.hero-word-parallax {
+  transform: translate3d(calc(var(--hero-mx, 0) * -2px), calc(var(--hero-my, 0) * -2px), 0);
+  will-change: transform;
+}
 .js-parallax [data-hero-depth] {
   will-change: transform;
 }
@@ -466,6 +475,11 @@ html.vt-splash::view-transition-new(root) {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .hero-mouse-parallax,
+  .hero-word-parallax {
+    transform: none;
+    will-change: auto;
   }
 }
 
@@ -1039,6 +1053,22 @@ body {
   transform: scaleY(0);
   opacity: 0.7;
 }
+.section-dots-thumb {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  z-index: 2;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  transform: translate3d(-50%, -2.5px, 0);
+}
+.dark .section-dots-thumb {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+}
 .section-dot {
   position: relative;
   z-index: 1;
@@ -1090,4 +1120,66 @@ body {
 .section-dot:hover .section-dot-tip { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .section-dot::before { transition: none; }
+}
+
+/* ── Marquee kinetik tipis sebagai pemisah section ── */
+.kinetic-marquee {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+  user-select: none;
+}
+.dark .kinetic-marquee {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: #0b0b0d;
+}
+.kinetic-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: kinetic-marquee 30s linear infinite;
+  will-change: transform;
+}
+.kinetic-marquee[data-reverse="true"] .kinetic-marquee-track {
+  animation-direction: reverse;
+}
+.kinetic-marquee:hover .kinetic-marquee-track {
+  animation-play-state: paused;
+}
+.kinetic-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+.kinetic-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.42);
+}
+.dark .kinetic-marquee-item {
+  color: rgba(255, 255, 255, 0.42);
+}
+.kinetic-marquee-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.55;
+}
+@keyframes kinetic-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-marquee-track {
+    animation: none;
+  }
 }

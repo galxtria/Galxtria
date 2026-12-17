@@ -8,8 +8,9 @@ import { Magnetic } from './primitives.jsx'
 import { ParticleAgent } from './ParticleAgent.jsx'
 import { HeroWordParticles } from './HeroWordParticles.jsx'
 
-export function HeroAgent({ onActiveChange }) {
+export function HeroAgent({ onActiveChange, proximity = false }) {
   const [active, setActive] = useState(false)
+  const lit = active || proximity
   const [pulseTick, setPulseTick] = useState(0)
   const timer = useRef(null)
 
@@ -20,18 +21,13 @@ export function HeroAgent({ onActiveChange }) {
     onActiveChange?.(v)
   }
 
-  const handleEnter = (e) => {
-    if (e.pointerType === 'touch') return
-    setBoth(true)
-  }
-
   const handleLeave = () => setBoth(false)
 
   // Klik: knock partikel + ripple; di touch juga tampilkan teks 1.5 detik.
   const handleClick = () => {
     setPulseTick((n) => n + 1)
     const canHover = window.matchMedia?.('(hover: hover)').matches
-    if (canHover && active) return
+    if (canHover && lit) return
     setBoth(true)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setBoth(false), 1500)
@@ -39,8 +35,7 @@ export function HeroAgent({ onActiveChange }) {
 
   return (
     <div
-      data-active={active ? 'true' : 'false'}
-      onPointerEnter={handleEnter}
+      data-active={lit ? 'true' : 'false'}
       onPointerLeave={handleLeave}
       onClick={handleClick}
       className="hero-agent relative h-full w-full select-none"
@@ -48,7 +43,9 @@ export function HeroAgent({ onActiveChange }) {
       <ParticleAgent
         state="error"
         followCursor={false}
-        crown={!active}
+        reactToCursor
+        crown={!lit}
+        evilSmile
         pulseTick={pulseTick}
         className="relative h-full w-full invert dark:invert-0"
       />
@@ -62,9 +59,53 @@ export function Hero({ visible }) {
   const { t } = useLang()
   const [cvOpen, setCvOpen] = useState(false)
   const [agentActive, setAgentActive] = useState(false)
+  const [nearAgent, setNearAgent] = useState(false)
+  const sectionRef = useRef(null)
+
+  // Parallax mouse via CSS variable; trigger partikel ditangani HeroWordParticles
+  // berdasarkan seluruh area kanvas (sampai huruf paling ujung).
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+    let raf = 0
+    let mx = 0
+    let my = 0
+    const apply = () => {
+      raf = 0
+      section.style.setProperty('--hero-mx', mx.toFixed(3))
+      section.style.setProperty('--hero-my', my.toFixed(3))
+    }
+    const onMove = (e) => {
+      if (e.pointerType === 'touch') return
+      const rect = section.getBoundingClientRect()
+      mx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / ((rect.width / 2) || 1)))
+      my = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / ((rect.height / 2) || 1)))
+      if (!raf) raf = requestAnimationFrame(apply)
+    }
+    const onLeave = () => {
+      mx = 0
+      my = 0
+      if (!raf) raf = requestAnimationFrame(apply)
+    }
+    section.addEventListener('pointermove', onMove, { passive: true })
+    section.addEventListener('pointerleave', onLeave)
+    return () => {
+      section.removeEventListener('pointermove', onMove)
+      section.removeEventListener('pointerleave', onLeave)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+
+  const wordActive = agentActive || nearAgent
 
   return (
-    <section id="home" className="relative flex min-h-[100svh] flex-col overflow-hidden bg-white dark:bg-[#0b0b0d] pt-24 md:pt-28">
+    <section
+      id="home"
+      ref={sectionRef}
+      className="relative flex min-h-[100svh] flex-col overflow-hidden bg-white dark:bg-[#0b0b0d] pt-24 md:pt-28"
+    >
       {/* Cahaya lembut dari atas, di belakang figur */}
       <div aria-hidden className="hero-toplight pointer-events-none absolute inset-x-0 top-0 z-0 h-[82svh]" />
       {/* Grain halus supaya latar tidak terasa flat */}
@@ -74,7 +115,7 @@ export function Hero({ visible }) {
           <h1 className="sr-only">Galxtria — Frontend Developer</h1>
 
           {/* Tulisan partikel GALXTRIA di belakang figur, muncul saat hover */}
-          <HeroWordParticles active={agentActive} />
+          <HeroWordParticles active={wordActive} onHoverChange={setNearAgent} />
 
           {/* Baris: info kiri — particle agent tengah — sosmed kanan */}
           <div className="relative z-10 grid gap-8 md:grid-cols-[1fr_auto_1fr] md:gap-4 items-end">
@@ -115,7 +156,9 @@ export function Hero({ visible }) {
                 data-visible={visible ? 'true' : 'false'}
                 className="hero-portrait-enter h-full w-full"
               >
-                <HeroAgent onActiveChange={setAgentActive} />
+                <div className="hero-mouse-parallax h-full w-full">
+                  <HeroAgent onActiveChange={setAgentActive} proximity={nearAgent} />
+                </div>
               </div>
             </div>
 
