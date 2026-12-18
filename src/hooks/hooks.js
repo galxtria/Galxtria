@@ -107,6 +107,13 @@ export function useScrollFx() {
         const t = Math.max(0, Math.min(1, raw))
         el.style.setProperty('--exp-in', (t * t * (3 - 2 * t)).toFixed(4))
       })
+      // Tirai miring Background: tinggi slant mengecil saat section naik ke atas viewport.
+      const expSection = document.getElementById('experience')
+      if (expSection) {
+        const r = expSection.getBoundingClientRect()
+        const enter = Math.max(0, Math.min(1, (vh - r.top) / Math.max(1, vh)))
+        expSection.style.setProperty('--exp-slant', `${((1 - enter) * vh * 0.24).toFixed(1)}px`)
+      }
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)

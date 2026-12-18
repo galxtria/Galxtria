@@ -1109,6 +1109,29 @@ body {
   animation-name: dot-pulse-dark;
 }
 
+#experience {
+  --exp-bg: #131315;
+}
+.dark #experience {
+  --exp-bg: #e9e6e0;
+}
+/* Transisi section Skills → Background: tirai gelap miring yang naik & merata. */
+#experience::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--exp-slant, 0px);
+  background: var(--exp-bg);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 -8px 22px rgba(0, 0, 0, 0.16));
+  pointer-events: none;
+}
+.dark #experience::before {
+  filter: drop-shadow(0 -8px 22px rgba(0, 0, 0, 0.45));
+}
+
 /* ── Background: horizontal scrub reveal (beda dari Skills yang vertikal) ── */
 .exp-watermark {
   opacity: var(--exp-in, 1);
