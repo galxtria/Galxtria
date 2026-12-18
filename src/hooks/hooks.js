@@ -76,21 +76,18 @@ export function useScrollFx() {
         const off = (r.top + r.height / 2 - vh / 2) / vh
         el.style.translate = `0 ${(-off * 28).toFixed(1)}px`
       })
-      // Hero pinned stage: konten hero mundur & larut di bibir lembar Work yang naik.
-      const stage = document.querySelector('.hero-stage')
-      const sticky = document.querySelector('.hero-sticky')
       const hero = document.getElementById('home')
-      const content = hero?.querySelector('.hero-content')
-      if (stage && sticky && hero && content) {
-        const unit = Math.max(1, stage.offsetHeight - sticky.offsetHeight)
-        const p = Math.max(0, Math.min(1, window.scrollY / unit))
-        const sm = (t) => t * t * (3 - 2 * t)
-        const recede = sm(p / 0.78)
-        hero.style.setProperty('--hero-recede', recede.toFixed(4))
-        const edge = unit - window.scrollY - content.offsetTop
-        content.style.setProperty('--hero-edge', `${edge.toFixed(1)}px`)
-      } else if (hero) {
-        hero.style.removeProperty('--hero-recede')
+      if (hero && !mobile) {
+        const hr = hero.getBoundingClientRect()
+        const hp = Math.max(0, Math.min(1, -hr.top / (hr.height || 1)))
+        document.querySelectorAll('[data-hero-depth]').forEach((el) => {
+          const factor = el.getAttribute('data-hero-depth') === 'title' ? 30 : 12
+          el.style.transform = `translate3d(0, ${(hp * factor).toFixed(2)}px, 0)`
+        })
+      } else {
+        document.querySelectorAll('[data-hero-depth]').forEach((el) => {
+          el.style.transform = ''
+        })
       }
       document.querySelectorAll('[data-timeline]').forEach((col) => {
         const bar = col.querySelector('.timeline-progress')
@@ -99,21 +96,6 @@ export function useScrollFx() {
         const p = (vh * 0.8 - r.top) / (r.height || 1)
         bar.style.transform = `scaleY(${Math.max(0, Math.min(1, p)).toFixed(3)})`
       })
-      // Background: scrub horizontal — header dari kiri, kolom kiri/kanan dari sisi masing-masing.
-      document.querySelectorAll('[data-exp-head], [data-exp-item]').forEach((el) => {
-        const r = el.getBoundingClientRect()
-        const item = el.hasAttribute('data-exp-item')
-        const raw = (vh * (item ? 0.86 : 0.82) - r.top) / Math.max(1, vh * (item ? 0.34 : 0.42))
-        const t = Math.max(0, Math.min(1, raw))
-        el.style.setProperty('--exp-in', (t * t * (3 - 2 * t)).toFixed(4))
-      })
-      // Tirai miring Background: tinggi slant mengecil saat section naik ke atas viewport.
-      const expSection = document.getElementById('experience')
-      if (expSection) {
-        const r = expSection.getBoundingClientRect()
-        const enter = Math.max(0, Math.min(1, (vh - r.top) / Math.max(1, vh)))
-        expSection.style.setProperty('--exp-slant', `${((1 - enter) * vh * 0.24).toFixed(1)}px`)
-      }
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)

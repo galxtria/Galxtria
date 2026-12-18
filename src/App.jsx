@@ -51,11 +51,7 @@ export default function App() {
         <>
           <Navbar loaded={loaded} />
           <main className="relative z-10">
-            <div className="hero-stage relative">
-              <div className="hero-sticky sticky top-0 h-[100svh] overflow-hidden">
-                <Hero visible={loaded} />
-              </div>
-            </div>
+            <Hero visible={loaded} />
             <Work />
             <Skills />
             <Experience />

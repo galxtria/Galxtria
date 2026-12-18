@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
 import { useLang, localize } from '../LanguageContext.jsx'
 import { PROJECTS, SKILLS } from '../data/portfolio.js'
 import { matchesTechFilter, safeTrack, techUsage } from '../utils/helpers.js'
+import { useReveal } from '../hooks/hooks.js'
 
 export function SkillPills({ items }) {
   const { t } = useLang()
@@ -78,60 +78,35 @@ export function SkillPills({ items }) {
 }
 
 export function Skills() {
-  const ref = useRef(null)
+  const ref = useReveal(0.08)
   const { lang, t } = useLang()
   const L = (v) => localize(lang, v)
-
-  // Reveal per baris (spec-sheet): garis, label, lalu pills muncul bertahap saat masuk viewport.
-  useEffect(() => {
-    const root = ref.current
-    if (!root) return
-    const items = [...root.querySelectorAll('[data-skill-reveal]')]
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      items.forEach((el) => el.classList.add('is-in'))
-      return
-    }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          entry.target.classList.add('is-in')
-          obs.unobserve(entry.target)
-        })
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -6% 0px' }
-    )
-    items.forEach((el) => obs.observe(el))
-    return () => obs.disconnect()
-  }, [])
-
   return (
     <section id="skills" ref={ref} className="relative w-full scroll-mt-16 bg-white dark:bg-[#0b0b0d]">
       <div className="relative mx-auto w-full max-w-[1400px] px-6 md:px-12 py-16 md:py-24">
-        <span data-skill-reveal aria-hidden className="skill-watermark watermark absolute top-6 left-1/2 -translate-x-1/2 text-[clamp(3rem,10vw,7rem)] font-black tracking-tight text-black/[0.05] dark:text-white/[0.06]">
+        <span data-reveal="fade" aria-hidden className="watermark absolute top-6 left-1/2 -translate-x-1/2 text-[clamp(3rem,10vw,7rem)] font-black tracking-tight text-black/[0.05] dark:text-white/[0.06]">
           SKILLS
         </span>
-        <div data-skill-reveal className="skill-head relative flex flex-wrap items-end justify-between gap-4">
+        <div data-reveal className="relative flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-2xl md:text-4xl font-black tracking-tight">{t('skills_title')}</h2>
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-black/40 dark:text-white/40">
             {t('skills_sub')}
           </p>
         </div>
-        <p data-skill-reveal className="skill-desc relative mt-4 max-w-xl text-sm leading-relaxed text-black/55 dark:text-white/55">
+        <p data-reveal className="relative mt-4 max-w-xl text-sm leading-relaxed text-black/55 dark:text-white/55">
           {t('skills_desc')}{' '}
           <span className="font-mono text-[11px] uppercase tracking-[0.15em] opacity-70">{t('skills_hint')}</span>
         </p>
 
-        {/* Garis pemisah yang tergambar dari tengah, lalu baris-baris ledger skill */}
-        <div data-skill-reveal aria-hidden className="skill-rule" />
-        <div className="mx-auto w-full max-w-6xl">
+        {/* Daftar grup: nomor + nama di kiri, pills di kanan */}
+        <div className="mx-auto mt-10 w-full max-w-6xl border-t border-black/10 dark:border-white/10">
           {SKILLS.map((g, gi) => (
             <div
-              key={g.group.en ?? gi}
-              data-skill-reveal
-              className="skill-row group relative flex flex-col gap-4 py-7 transition-colors duration-300 hover:bg-black/[0.02] md:flex-row md:gap-8 dark:hover:bg-white/[0.03]"
+              key={L(g.group)}
+              data-reveal
+              className="group flex flex-col gap-4 border-b border-black/10 py-7 transition-colors duration-300 hover:bg-black/[0.02] md:flex-row md:gap-8 dark:border-white/10 dark:hover:bg-white/[0.03]"
             >
-              <p className="skill-row-label flex shrink-0 items-baseline gap-3 md:w-60 md:pt-1">
+              <p className="flex shrink-0 items-baseline gap-3 md:w-60 md:pt-1">
                 <span className="font-mono text-[11px] tracking-[0.2em] text-black/40 dark:text-white/40">
                   {String(gi + 1).padStart(2, '0')}
                 </span>
@@ -145,7 +120,7 @@ export function Skills() {
                 ) : (
                   <div className="flex flex-col gap-4">
                     {g.subs.map((sub) => (
-                      <div key={sub.label.en}>
+                      <div key={L(sub.label)}>
                         <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-black/40 dark:text-white/40">
                           {L(sub.label)}
                         </p>
