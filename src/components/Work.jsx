@@ -29,13 +29,15 @@ export function Work() {
     return () => window.removeEventListener('filter-tech', onTech)
   }, [])
 
-  // Scroll-linked expansion untuk galeri: 0 saat Work mulai masuk, 1 saat kartu penuh.
+  // Scroll-linked expansion & exit untuk galeri:
+  // --work-enter 0→1 saat Work masuk, --work-exit 0→1 saat Work ditinggalkan menuju Skills.
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
       el.style.setProperty('--work-enter', '1')
+      el.style.setProperty('--work-exit', '0')
       return
     }
     let raf = 0
@@ -47,7 +49,12 @@ export function Work() {
       const p = Math.min(1, Math.max(0, window.scrollY / unit))
       const t = Math.min(1, Math.max(0, (p - 0.5) / 0.42))
       const enter = t * t * (3 - 2 * t)
+      const vh = window.innerHeight || 1
+      const rect = el.getBoundingClientRect()
+      const out = Math.min(1, Math.max(0, (vh - rect.bottom) / (vh * 0.55)))
+      const exit = out * out * (3 - 2 * out)
       el.style.setProperty('--work-enter', enter.toFixed(4))
+      el.style.setProperty('--work-exit', exit.toFixed(4))
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
@@ -155,28 +162,30 @@ export function Work() {
 
         <div className="relative mt-8 md:mt-10">
           {items.length > 0 && (
-            /* Full-bleed: galeri keluar dari grid konten dan memenuhi lebar viewport */
-            <div className="relative left-1/2 w-screen -translate-x-1/2">
-              <div className="arc-expand">
-                <ArcGallery
-                  items={items}
-                  curve={1}
-                  split={1}
-                  parallax={1}
-                  ratio={1.32}
-                  titleWeight={800}
-                  captionWeight={400}
-                  scrollReveal
-                  onSelect={(item) => {
-                    setActive(item.projectIndex)
-                    safeTrack('open_project', { project: item.short, source: 'arc_gallery' })
-                  }}
-                  cursor={
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black px-2 text-center text-[9px] font-bold uppercase leading-tight tracking-[0.08em] text-white shadow-[0_16px_36px_-12px_rgba(0,0,0,0.55)] dark:bg-white dark:text-black">
-                      {t('view_details_short')}
-                    </span>
-                  }
-                />
+            <div className="work-exit">
+              {/* Full-bleed: galeri keluar dari grid konten dan memenuhi lebar viewport */}
+              <div className="relative left-1/2 w-screen -translate-x-1/2">
+                <div className="arc-expand">
+                  <ArcGallery
+                    items={items}
+                    curve={1}
+                    split={1}
+                    parallax={1}
+                    ratio={1.32}
+                    titleWeight={800}
+                    captionWeight={400}
+                    scrollReveal
+                    onSelect={(item) => {
+                      setActive(item.projectIndex)
+                      safeTrack('open_project', { project: item.short, source: 'arc_gallery' })
+                    }}
+                    cursor={
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black px-2 text-center text-[9px] font-bold uppercase leading-tight tracking-[0.08em] text-white shadow-[0_16px_36px_-12px_rgba(0,0,0,0.55)] dark:bg-white dark:text-black">
+                        {t('view_details_short')}
+                      </span>
+                    }
+                  />
+                </div>
               </div>
             </div>
           )}

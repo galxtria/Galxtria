@@ -408,6 +408,13 @@ html.vt-project::view-transition-new(root) {
   transform-origin: 50% 60%;
   will-change: transform, opacity;
 }
+.work-exit {
+  transform: translate3d(0, calc(var(--work-exit, 0) * 46px), 0)
+    scale(calc(1 - var(--work-exit, 0) * 0.02));
+  opacity: calc(1 - var(--work-exit, 0) * 0.35);
+  transform-origin: 50% 45%;
+  will-change: transform, opacity;
+}
 @media (prefers-reduced-motion: reduce) {
   .hero-stage { height: auto; }
   .hero-sticky { position: static; height: auto; overflow: visible; }
@@ -415,6 +422,7 @@ html.vt-project::view-transition-new(root) {
   .work-scroll::before { display: none; }
   .hero-content { transform: none; -webkit-mask-image: none; mask-image: none; }
   .arc-expand { transform: none; opacity: 1; }
+  .work-exit { transform: none; opacity: 1; }
 }
 
 /* ── Splash → hero: brand morph ── */
@@ -978,25 +986,96 @@ body {
   filter: grayscale(0);
 }
 
+/* ── Skills: index / spec-sheet reveal ── */
+.skill-watermark {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.skill-watermark.is-in { opacity: 1; }
+
+.skill-head {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.skill-head.is-in { opacity: 1; transform: none; }
+.skill-head h2 {
+  clip-path: inset(0 0 105% 0);
+  transform: translateY(0.18em);
+  transition:
+    clip-path 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.skill-head.is-in h2 { clip-path: inset(0); transform: none; }
+
+.skill-desc {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s,
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
+}
+.skill-desc.is-in { opacity: 1; transform: none; }
+
+.skill-rule {
+  height: 1px;
+  width: 100%;
+  max-width: 72rem;
+  margin: 2.5rem auto 0;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dark .skill-rule { background: rgba(255, 255, 255, 0.1); }
+.skill-rule.is-in { transform: scaleX(1); }
+
+.skill-row { position: relative; }
+.skill-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+}
+.dark .skill-row::after { background: rgba(255, 255, 255, 0.1); }
+.skill-row.is-in::after { transform: scaleX(1); }
+
+.skill-row-label {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+}
+.skill-row.is-in .skill-row-label { opacity: 1; transform: none; }
+
 /* ── Skill pills: cascade saat grup tampil ── */
 .skill-pill {
   opacity: 0;
   transform: translateY(10px) scale(0.96);
 }
-.revealed .skill-pill {
+.skill-row.is-in .skill-pill {
   animation: pill-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-.revealed .skill-pill-wrap:nth-child(2) .skill-pill { animation-delay: 0.06s; }
-.revealed .skill-pill-wrap:nth-child(3) .skill-pill { animation-delay: 0.12s; }
-.revealed .skill-pill-wrap:nth-child(4) .skill-pill { animation-delay: 0.18s; }
-.revealed .skill-pill-wrap:nth-child(5) .skill-pill { animation-delay: 0.24s; }
-.revealed .skill-pill-wrap:nth-child(6) .skill-pill { animation-delay: 0.3s; }
-.revealed .skill-pill-wrap:nth-child(7) .skill-pill { animation-delay: 0.36s; }
-.revealed .skill-pill-wrap:nth-child(8) .skill-pill { animation-delay: 0.42s; }
-.revealed .skill-pill-wrap:nth-child(9) .skill-pill { animation-delay: 0.48s; }
-.revealed .skill-pill-wrap:nth-child(10) .skill-pill { animation-delay: 0.54s; }
-.revealed .skill-pill-wrap:nth-child(11) .skill-pill { animation-delay: 0.6s; }
-.revealed .skill-pill-wrap:nth-child(n+12) .skill-pill { animation-delay: 0.66s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(2) .skill-pill { animation-delay: 0.06s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(3) .skill-pill { animation-delay: 0.12s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(4) .skill-pill { animation-delay: 0.18s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(5) .skill-pill { animation-delay: 0.24s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(6) .skill-pill { animation-delay: 0.3s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(7) .skill-pill { animation-delay: 0.36s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(8) .skill-pill { animation-delay: 0.42s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(9) .skill-pill { animation-delay: 0.48s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(10) .skill-pill { animation-delay: 0.54s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(11) .skill-pill { animation-delay: 0.6s; }
+.skill-row.is-in .skill-pill-wrap:nth-child(n+12) .skill-pill { animation-delay: 0.66s; }
 @keyframes pill-in {
   to { opacity: 1; transform: none; }
 }
@@ -1110,6 +1189,13 @@ body {
     transform: none;
     animation: none;
   }
+  .skill-watermark,
+  .skill-head,
+  .skill-desc,
+  .skill-row-label { opacity: 1; transform: none; }
+  .skill-head h2 { clip-path: none; transform: none; }
+  .skill-rule,
+  .skill-row::after { transform: none; }
   .skill-tip {
     transition: none;
   }
