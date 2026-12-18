@@ -6,7 +6,6 @@ import { matchesTechFilter, safeTrack } from '../utils/helpers.js'
 import { useReveal } from '../hooks/hooks.js'
 import { ProjectModal, Lightbox } from './ProjectModal.jsx'
 import { ArcGallery } from './ArcGallery.jsx'
-import { WorkParticles } from './WorkParticles.jsx'
 
 export function Work() {
   const ref = useReveal(0.08)
@@ -29,6 +28,37 @@ export function Work() {
     window.addEventListener('filter-tech', onTech)
     return () => window.removeEventListener('filter-tech', onTech)
   }, [])
+
+  // Scroll-linked expansion untuk galeri: 0 saat Work mulai masuk, 1 saat kartu penuh.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced) {
+      el.style.setProperty('--work-enter', '1')
+      return
+    }
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const sticky = document.querySelector('.hero-sticky')
+      const unit = sticky?.offsetHeight || window.innerHeight || 1
+      const p = window.scrollY / unit
+      const enter = Math.min(1, Math.max(0, (p - 0.45) / 0.48))
+      el.style.setProperty('--work-enter', enter.toFixed(4))
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [ref])
 
   // Kategori unik untuk tabs filter (kunci stabil: nilai EN)
   const filters = ['all', ...new Set(PROJECTS.map((p) => p.category.en))]
@@ -55,7 +85,11 @@ export function Work() {
   }, [filter, techFilter, lang])
 
   return (
-    <section id="work" ref={ref} className="relative w-full scroll-mt-16 overflow-x-clip bg-white dark:bg-[#0b0b0d]">
+    <section
+      id="work"
+      ref={ref}
+      className="work-scroll relative z-10 -mt-[100svh] w-full scroll-mt-16 overflow-x-clip bg-white dark:bg-[#0b0b0d]"
+    >
       <div className="relative mx-auto w-full max-w-[1400px] px-6 md:px-12 py-16 md:py-24">
         <span data-reveal="fade" aria-hidden className="watermark absolute top-6 left-1/2 -translate-x-1/2 text-[clamp(3rem,10vw,7rem)] font-black tracking-tight text-black/[0.05] dark:text-white/[0.06]">
           PORTFOLIO
@@ -121,25 +155,27 @@ export function Work() {
           {items.length > 0 && (
             /* Full-bleed: galeri keluar dari grid konten dan memenuhi lebar viewport */
             <div className="relative left-1/2 w-screen -translate-x-1/2">
-              <ArcGallery
-                items={items}
-                curve={1}
-                split={1}
-                parallax={1}
-                ratio={1.32}
-                titleWeight={800}
-                captionWeight={400}
-                scrollReveal
-                onSelect={(item) => {
-                  setActive(item.projectIndex)
-                  safeTrack('open_project', { project: item.short, source: 'arc_gallery' })
-                }}
-                cursor={
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black px-2 text-center text-[9px] font-bold uppercase leading-tight tracking-[0.08em] text-white shadow-[0_16px_36px_-12px_rgba(0,0,0,0.55)] dark:bg-white dark:text-black">
-                    {t('view_details_short')}
-                  </span>
-                }
-              />
+              <div className="arc-expand">
+                <ArcGallery
+                  items={items}
+                  curve={1}
+                  split={1}
+                  parallax={1}
+                  ratio={1.32}
+                  titleWeight={800}
+                  captionWeight={400}
+                  scrollReveal
+                  onSelect={(item) => {
+                    setActive(item.projectIndex)
+                    safeTrack('open_project', { project: item.short, source: 'arc_gallery' })
+                  }}
+                  cursor={
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black px-2 text-center text-[9px] font-bold uppercase leading-tight tracking-[0.08em] text-white shadow-[0_16px_36px_-12px_rgba(0,0,0,0.55)] dark:bg-white dark:text-black">
+                      {t('view_details_short')}
+                    </span>
+                  }
+                />
+              </div>
             </div>
           )}
         </div>
@@ -168,7 +204,6 @@ export function Work() {
       {zoomed &&
         active !== null &&
         createPortal(<Lightbox p={PROJECTS[active]} onClose={() => setZoomed(false)} />, document.body)}
-      {items.length > 0 && createPortal(<WorkParticles sectionRef={ref} ratio={1.32} />, document.body)}
     </section>
   )
 }

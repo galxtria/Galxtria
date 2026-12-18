@@ -8,6 +8,7 @@ import { Skills } from './components/Skills.jsx'
 import { Work } from './components/Work.jsx'
 import { Experience } from './components/Experience.jsx'
 import { BackToTop, Contact } from './components/Contact.jsx'
+import { HalftoneWipe } from './components/HalftoneWipe.jsx'
 
 export default function App() {
   const [loaded, setLoaded] = useState(false)
@@ -51,7 +52,11 @@ export default function App() {
         <>
           <Navbar loaded={loaded} />
           <main className="relative z-10">
-            <Hero visible={loaded} />
+            <div className="hero-stage relative">
+              <div className="hero-sticky sticky top-0 h-[100svh] overflow-hidden">
+                <Hero visible={loaded} />
+              </div>
+            </div>
             <Work />
             <Skills />
             <Experience />
@@ -59,6 +64,7 @@ export default function App() {
           </main>
           <SectionDots visible={loaded} />
           <BackToTop visible={loaded} />
+          <HalftoneWipe />
         </>
       )}
     </div>

@@ -380,7 +380,6 @@ uniform float uSpeak;
 uniform float uDemon;    // 1: cursed demon king details (eyes, sigil, embers)
 uniform float uDark;     // 1: dark theme (pale particles), 0: light theme (dark particles)
 uniform float uForm;     // 0: splash word cloud, 1: fully formed figure
-uniform float uScroll;   // 0..1: figure dissolves downward into the next section
 uniform float uGlitch;
 uniform float uSleep;
 uniform float uShed;
@@ -972,15 +971,6 @@ void main() {
   p = turn(p, uBody);
   n = turn(n, uBody);
 
-  // SCROLL DISSOLVE — as the page scrolls toward Selected Work, grains peel
-  // off with stagger and drift downward so the figure melts into the stream.
-  float scrollLag = fract(aSeed.x * 17.3 + aSeed.y * 5.7);
-  float sc = clamp((uScroll - scrollLag * 0.24) / 0.76, 0.0, 1.0);
-  float scEase = sc * sc * (3.0 - 2.0 * sc);
-  p.y -= scEase * (0.45 + 1.45 * aSeed.z);
-  p.x += sin(aSeed.y * 20.0 + uScroll * 9.0 + aSeed.z * 6.283) * scEase * 0.22;
-  p.z += (aSeed.z - 0.5) * scEase * 0.3;
-
   // Limbs replace all of that with their own place. \`aPos\` is where the
   // springs have them, which is the origin once they have arrived, so the
   // arms assemble out of the dust with the rest of the figure.
@@ -1197,8 +1187,6 @@ void main() {
   light = mix(max(light, 0.92), light, smoothstep(0.0, 0.6, uForm));
   float grainTwinkle = 0.66 + 0.34 * sin(uTime * 2.6 + aSeed.x * 37.0 + aSeed.y * 17.0);
   light *= mix(1.0, grainTwinkle, wordMode);
-  // Fade grains as they peel away during the scroll dissolve.
-  light *= 1.0 - smoothstep(0.35, 1.0, sc) * 0.88;
   gl_PointSize *= mix(0.62, 1.0, smoothstep(0.0, 0.45, uForm));
   vAlpha = clamp(light, 0.0, 1.0);
 }
@@ -1464,7 +1452,6 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth, startPaused
   const uDemon = uniform("uDemon");
   const uDark = uniform("uDark");
   const uForm = uniform("uForm");
-  const uScroll = uniform("uScroll");
   const uHaloStyle = uniform("uHaloStyle");
   const uCrown = uniform("uCrown");
   const uArm = ["uArmA0", "uArmA1", "uArmB0", "uArmB1", "uArmC0", "uArmC1", "uRect0", "uRect1"].map(uniform);
@@ -1676,15 +1663,6 @@ function createFigure(canvas, { reduced, pointer, level, rig, mouth, startPaused
     gl.uniform1f(uDemon, demon);
     gl.uniform1f(uDark, dark);
     gl.uniform1f(uForm, form);
-    let scrollProgress = 0;
-    if (!reduced) {
-      const hero = document.getElementById("home");
-      if (hero) {
-        const hr = hero.getBoundingClientRect();
-        scrollProgress = clamp(-hr.top / (hr.height || 1), 0, 1);
-      }
-    }
-    gl.uniform1f(uScroll, scrollProgress);
     gl.uniform1f(uLevel, loud);
     const lipsNow = mouth?.current;
     gl.uniform2f(uMouth, lipsNow ? clamp(lipsNow.open, 0, 1) : -1, lipsNow ? lipsNow.wide : 1);

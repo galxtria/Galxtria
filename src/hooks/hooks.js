@@ -76,21 +76,19 @@ export function useScrollFx() {
         const off = (r.top + r.height / 2 - vh / 2) / vh
         el.style.translate = `0 ${(-off * 28).toFixed(1)}px`
       })
-      // Hero exit: figur partikel meluncur turun halus sambil memudar saat
-      // scroll menuju Selected Work.
-      const hero = document.getElementById('home')
-      if (hero) {
-        const hr = hero.getBoundingClientRect()
-        const hp = Math.max(0, Math.min(1, -hr.top / (hr.height || 1)))
+      // Hero pinned stage: figur sedikit mundur/mengecil saat lembar Work naik.
+      const sticky = document.querySelector('.hero-sticky')
+      if (sticky) {
+        const unit = sticky.offsetHeight || vh || 1
+        const hp = Math.max(0, Math.min(1, window.scrollY / unit))
         document.querySelectorAll('[data-hero-depth]').forEach((el) => {
           if (el.getAttribute('data-hero-depth') === 'title') {
-            el.style.transform = `translate3d(0, ${(hp * 30).toFixed(2)}px, 0)`
+            el.style.transform = `translate3d(0, ${(hp * 24).toFixed(2)}px, 0)`
             el.style.opacity = ''
             return
           }
-          const fade = 1 - Math.min(1, Math.max(0, (hp - 0.42) / 0.5))
-          el.style.transform = `translate3d(0, ${(hp * 90).toFixed(2)}px, 0) scale(${(1 - hp * 0.04).toFixed(3)})`
-          el.style.opacity = fade.toFixed(3)
+          el.style.transform = `translate3d(0, ${(hp * 48).toFixed(2)}px, 0) scale(${(1 - hp * 0.045).toFixed(3)})`
+          el.style.opacity = (1 - hp * 0.35).toFixed(3)
         })
       } else {
         document.querySelectorAll('[data-hero-depth]').forEach((el) => {

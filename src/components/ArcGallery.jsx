@@ -14,7 +14,7 @@ uniform float uReveal;
 out vec2 vUv;
 out float vBack;
 void main() {
-  vec2 p = uCenter + aPos * uSize + vec2(0.0, (1.0 - uReveal) * uSize.y * 0.22);
+  vec2 p = uCenter + aPos * uSize + vec2(0.0, (1.0 - uReveal) * uSize.y * 0.3);
   float nx = p.x / (uView.x * 0.5);
   float g = exp(-pow(nx / 0.5, 2.0));
   float z = uBend * uDist * (0.2 * g - 0.1);
@@ -442,7 +442,7 @@ export function ArcGallery({
       let scrollRevealValue = null
       if (scrollDrive && !reduced) {
         const gr = pane.getBoundingClientRect()
-        scrollRevealValue = clamp((window.innerHeight - gr.top) / Math.max(1, window.innerHeight * 0.58))
+        scrollRevealValue = clamp((window.innerHeight - gr.top) / Math.max(1, window.innerHeight * 0.6))
       }
       const base = Math.floor(pos.x)
       const reach = Math.ceil((W / 2 + size.w) / stepPx) + 1
@@ -453,8 +453,8 @@ export function ArcGallery({
         let rv
         if (reduced) rv = 1
         else if (scrollRevealValue !== null) {
-          const stagger = ((x + W / 2) / W) * 0.2
-          const t = clamp((scrollRevealValue - stagger) / 0.8)
+          const stagger = ((x + W / 2) / W) * 0.28
+          const t = clamp((scrollRevealValue - stagger) / 0.72)
           rv = t * t * (3 - 2 * t)
           if (rv <= 0) continue
         } else {
