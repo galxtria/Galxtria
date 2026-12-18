@@ -47,7 +47,7 @@ export function Work() {
       const sticky = document.querySelector('.hero-sticky')
       const unit = stage && sticky ? Math.max(1, stage.offsetHeight - sticky.offsetHeight) : window.innerHeight || 1
       const p = Math.min(1, Math.max(0, window.scrollY / unit))
-      const t = Math.min(1, Math.max(0, (p - 0.48) / 0.42))
+      const t = Math.min(1, Math.max(0, (p - 0.5) / 0.42))
       const enter = t * t * (3 - 2 * t)
       const vh = window.innerHeight || 1
       const rect = el.getBoundingClientRect()

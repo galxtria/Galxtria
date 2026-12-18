@@ -76,22 +76,20 @@ export function useScrollFx() {
         const off = (r.top + r.height / 2 - vh / 2) / vh
         el.style.translate = `0 ${(-off * 28).toFixed(1)}px`
       })
-      // Hero pinned stage: konten hero zoom-in & larut fokus, lalu lembar Work mengisi layar.
+      // Hero pinned stage: konten hero mundur & larut di bibir lembar Work yang naik.
       const stage = document.querySelector('.hero-stage')
       const sticky = document.querySelector('.hero-sticky')
       const hero = document.getElementById('home')
-      if (stage && sticky && hero) {
+      const content = hero?.querySelector('.hero-content')
+      if (stage && sticky && hero && content) {
         const unit = Math.max(1, stage.offsetHeight - sticky.offsetHeight)
         const p = Math.max(0, Math.min(1, window.scrollY / unit))
         const sm = (t) => t * t * (3 - 2 * t)
-        const zoom = sm(Math.max(0, Math.min(1, p / 0.62)))
-        const fade = sm(Math.max(0, Math.min(1, (p - 0.04) / 0.46)))
-        hero.style.setProperty('--hero-zoom', zoom.toFixed(4))
-        hero.style.setProperty('--hero-fade', fade.toFixed(4))
-        hero.style.removeProperty('--hero-recede')
+        const recede = sm(p / 0.78)
+        hero.style.setProperty('--hero-recede', recede.toFixed(4))
+        const edge = unit - window.scrollY - content.offsetTop
+        content.style.setProperty('--hero-edge', `${edge.toFixed(1)}px`)
       } else if (hero) {
-        hero.style.removeProperty('--hero-zoom')
-        hero.style.removeProperty('--hero-fade')
         hero.style.removeProperty('--hero-recede')
       }
       document.querySelectorAll('[data-timeline]').forEach((col) => {
@@ -115,30 +113,6 @@ export function useScrollFx() {
         const r = expSection.getBoundingClientRect()
         const enter = Math.max(0, Math.min(1, (vh - r.top) / Math.max(1, vh)))
         expSection.style.setProperty('--exp-slant', `${((1 - enter) * vh * 0.24).toFixed(1)}px`)
-        const contact = document.getElementById('contact')
-        if (contact) {
-          const cr = contact.getBoundingClientRect()
-          const out = Math.max(0, Math.min(1, (vh - cr.top) / Math.max(1, vh * 0.55)))
-          const e = out * out * (3 - 2 * out)
-          expSection.style.setProperty('--exp-exit', e.toFixed(4))
-          // Contact naik sebagai kubah lembut lalu sudutnya merata menjadi rounded sheet.
-          const dome = Math.max(0, Math.min(1, (vh - cr.top) / Math.max(1, vh * 0.9)))
-          const de = dome * dome * (3 - 2 * dome)
-          const inv = 1 - de
-          const base = window.innerWidth >= 768 ? 56 : 32
-          const rx = base + inv * inv * Math.min(window.innerWidth * 0.45, 720)
-          const ry = base + inv * inv * vh * 0.16
-          contact.style.setProperty('--contact-rx', `${rx.toFixed(1)}px`)
-          contact.style.setProperty('--contact-ry', `${ry.toFixed(1)}px`)
-        }
-      }
-      // Skills: garis tepi section tergambar dari tengah saat Work ditinggalkan.
-      const skillsSection = document.getElementById('skills')
-      if (skillsSection) {
-        const r = skillsSection.getBoundingClientRect()
-        const raw = (vh * 0.95 - r.top) / Math.max(1, vh * 0.5)
-        const t = Math.max(0, Math.min(1, raw))
-        skillsSection.style.setProperty('--skills-edge', (t * t * (3 - 2 * t)).toFixed(4))
       }
     }
     const onScroll = () => {
