@@ -114,7 +114,7 @@ export function Hero({ visible }) {
       id="home"
       ref={sectionRef}
       data-hero-ready={visible ? 'true' : 'false'}
-      className="hero-reveal relative flex min-h-[100svh] flex-col overflow-hidden bg-white dark:bg-[#0b0b0d] pt-24 md:pt-28"
+      className="hero-reveal relative flex min-h-[100svh] flex-col overflow-hidden bg-white pb-16 pt-24 dark:bg-[#0b0b0d] md:pb-14 md:pt-28"
     >
       {/* Cahaya lembut dari atas, di belakang figur */}
       <div aria-hidden className="hero-toplight pointer-events-none absolute inset-x-0 top-0 z-0 h-[82svh]" />

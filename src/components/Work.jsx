@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLang, localize, fill } from '../LanguageContext.jsx'
-import { useTheme } from '../ThemeContext.jsx'
 import { PROJECTS } from '../data/portfolio.js'
 import { matchesTechFilter, safeTrack } from '../utils/helpers.js'
 import { useReveal } from '../hooks/hooks.js'
@@ -11,7 +10,6 @@ import { ArcGallery } from './ArcGallery.jsx'
 export function Work() {
   const ref = useReveal(0.08)
   const { lang, t } = useLang()
-  const { isDark } = useTheme()
   const L = (v) => localize(lang, v)
   const [active, setActive] = useState(null)
   const [zoomed, setZoomed] = useState(false)
@@ -48,6 +46,7 @@ export function Work() {
         image: p.shot,
         title: p.short,
         caption: cap.length > 112 ? `${cap.slice(0, 109)}…` : cap,
+        meta: `${p.year} · ${localize(lang, p.category)}`,
         projectIndex: i,
         short: p.short,
       }
@@ -55,8 +54,12 @@ export function Work() {
   }, [filter, techFilter, lang])
 
   return (
-    <section id="work" ref={ref} className="relative w-full scroll-mt-16 bg-white dark:bg-[#0b0b0d]">
-      <div className="relative mx-auto w-full max-w-[1400px] px-6 md:px-12 py-16 md:py-24">
+    <section
+      id="work"
+      ref={ref}
+      className="work-sheet relative z-20 -mt-8 w-full scroll-mt-16 overflow-hidden rounded-t-[2rem] border-t border-black/10 bg-white shadow-[0_-24px_60px_-38px_rgba(0,0,0,0.35)] md:-mt-12 md:rounded-t-[3.5rem] dark:border-white/10 dark:bg-[#0b0b0d] dark:shadow-[0_-24px_60px_-38px_rgba(0,0,0,0.85)]"
+    >
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 md:px-12 py-16 md:py-24">
         <span data-reveal="fade" aria-hidden className="watermark absolute top-6 left-1/2 -translate-x-1/2 text-[clamp(3rem,10vw,7rem)] font-black tracking-tight text-black/[0.05] dark:text-white/[0.06]">
           PORTFOLIO
         </span>
@@ -117,16 +120,14 @@ export function Work() {
           </p>
         )}
 
-        <div className="relative mt-8 md:mt-10">
+        <div data-reveal="scale" className="relative mt-8 md:mt-10">
           {items.length > 0 && (
             <ArcGallery
               items={items}
               curve={1}
               split={1}
               parallax={1}
-              ratio={1.48}
-              accent={isDark ? '#f4f2ed' : '#111111'}
-              ink={isDark ? 'rgba(244,242,237,0.62)' : 'rgba(17,17,17,0.58)'}
+              ratio={1.32}
               titleWeight={800}
               captionWeight={400}
               onSelect={(item) => {

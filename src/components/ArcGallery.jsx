@@ -41,7 +41,7 @@ out vec4 o;
 vec2 photoUv(vec2 local) {
   float rect = uImg.z / uImg.w;
   vec2 fit = rect > uPhotoAspect ? vec2(1.0, uPhotoAspect / rect) : vec2(rect / uPhotoAspect, 1.0);
-  fit /= 1.38;
+  fit /= 1.1;
   return (local - 0.5) * fit + 0.5 + vec2(uPar * (1.0 - fit.x) * 0.5, 0.0);
 }
 
@@ -68,7 +68,10 @@ void main() {
     texture(uPhoto, puv - split * 1.4).b
   );
 
-  vec4 col = vec4(photo, 1.0) * inside + text * (1.0 - inside);
+  // Text and gradient scrim sit ON TOP of the cover photo, inside the rounded card.
+  vec4 photoCol = vec4(photo, 1.0) * inside;
+  vec4 textCol = text * inside;
+  vec4 col = textCol + photoCol * (1.0 - textCol.a);
   col.rgb *= 1.0 - vBack * 0.3;
   o = col * shown;
 }`
@@ -83,9 +86,7 @@ export function ArcGallery({
   curve = 1,
   split = 1,
   parallax = 1,
-  ratio = 1.48,
-  accent = '#111111',
-  ink = 'rgba(17,17,17,0.6)',
+  ratio = 1.32,
   titleWeight = 800,
   captionWeight = 400,
   cursor,
@@ -202,11 +203,10 @@ export function ArcGallery({
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     }
-    const family = getComputedStyle(pane).fontFamily
     let W = 0
     let H = 0
     let dpr = 1
-    let size = { w: 0, h: 0, img: 0, top: 0, name: 0, cap: 0, wrap: 0 }
+    let size = { w: 0, h: 0 }
     let gap = 0
 
     const paint = (i) => {
@@ -220,30 +220,120 @@ export function ArcGallery({
       c.height = ch
       const g = c.getContext('2d')
       if (!g) return
-      const nameSize = size.name * dpr
-      g.font = `${titleWeight} ${nameSize}px ${family}`
-      g.fillStyle = accent
-      g.textBaseline = 'top'
-      g.fillText(it.title, 0, 0)
-      const top = size.top * dpr
-      const ih = size.img * dpr
+      g.scale(dpr, dpr)
+      const Wc = size.w
+      const Hc = size.h
+      const pad = Math.max(15, Wc * 0.058)
+      const radius = 18
+      const arrowD = Math.max(30, Wc * 0.082)
+      const textMaxW = Wc - pad * 2 - arrowD - 12
+
+      // Bottom scrim + subtle top scrim so the overlaid type stays readable.
+      const grad = g.createLinearGradient(0, Hc * 0.36, 0, Hc)
+      grad.addColorStop(0, 'rgba(0,0,0,0)')
+      grad.addColorStop(0.52, 'rgba(0,0,0,0.62)')
+      grad.addColorStop(1, 'rgba(0,0,0,0.9)')
+      g.fillStyle = grad
+      g.fillRect(0, Hc * 0.36, Wc, Hc * 0.64)
+      const topGrad = g.createLinearGradient(0, 0, 0, Hc * 0.22)
+      topGrad.addColorStop(0, 'rgba(0,0,0,0.42)')
+      topGrad.addColorStop(1, 'rgba(0,0,0,0)')
+      g.fillStyle = topGrad
+      g.fillRect(0, 0, Wc, Hc * 0.22)
+
+      // Meta pills: index left, year · category right.
+      const metaSize = Math.max(9, Wc * 0.021)
+      const pillH = Math.max(20, Wc * 0.055)
+      const drawPill = (text, align) => {
+        g.font = `600 ${metaSize}px ui-monospace, SFMono-Regular, Menlo, monospace`
+        if ('letterSpacing' in g) g.letterSpacing = '0.12em'
+        const tw = g.measureText(text).width
+        const pw = tw + 16
+        const bx = align === 'right' ? Wc - pad - pw : pad
+        g.beginPath()
+        g.roundRect(bx, pad, pw, pillH, pillH / 2)
+        g.fillStyle = 'rgba(0,0,0,0.48)'
+        g.fill()
+        g.strokeStyle = 'rgba(255,255,255,0.22)'
+        g.lineWidth = 1
+        g.stroke()
+        g.fillStyle = 'rgba(255,255,255,0.88)'
+        g.textAlign = 'left'
+        g.textBaseline = 'middle'
+        g.fillText(text, bx + 8, pad + pillH / 2 + 0.5)
+      }
+      drawPill(`${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`, 'left')
+      if (it.meta) drawPill(it.meta, 'right')
+      if ('letterSpacing' in g) g.letterSpacing = '0px'
+
+      // Title + 2-line caption.
+      const capSize = Math.max(10, Math.min(Wc * 0.032, 15))
+      const capFont = `${captionWeight} ${capSize}px Inter, system-ui, sans-serif`
+      g.font = capFont
+      const capLines = []
       if (it.caption) {
-        const fsz = size.cap * dpr
-        g.font = `${captionWeight} ${fsz}px ${family}`
-        g.fillStyle = ink
         let line = ''
-        let y = top + ih + fsz * 1.1
         for (const word of it.caption.split(' ')) {
           const test = line ? `${line} ${word}` : word
-          if (g.measureText(test).width > size.wrap * dpr && line) {
-            g.fillText(line, 0, y)
+          if (g.measureText(test).width > textMaxW && line) {
+            capLines.push(line)
             line = word
-            y += fsz * 1.35
-            if (y > ch) break
+            if (capLines.length === 2) break
           } else line = test
         }
-        if (line && y <= ch) g.fillText(line, 0, y)
+        if (line && capLines.length < 2) capLines.push(line)
+        else if (line && capLines.length === 2) {
+          let last = capLines[1]
+          while (last.length > 3 && g.measureText(`${last}…`).width > textMaxW) last = last.slice(0, -1)
+          capLines[1] = `${last}…`
+        }
       }
+      const titleSize = Math.max(19, Math.min(Wc * 0.076, 42))
+      g.font = `${titleWeight} ${titleSize}px Archivo, Inter, system-ui, sans-serif`
+      let title = it.title
+      let ts = titleSize
+      while (ts > 16 && g.measureText(title).width > Wc - pad * 2) {
+        ts -= 1
+        g.font = `${titleWeight} ${ts}px Archivo, Inter, system-ui, sans-serif`
+      }
+      const capLineH = capSize * 1.34
+      const capBlock = capLines.length * capLineH
+      g.textAlign = 'left'
+      g.textBaseline = 'alphabetic'
+      const titleBase = Hc - pad - capBlock - ts * 0.14
+      g.fillStyle = '#ffffff'
+      g.fillText(title, pad, titleBase)
+      g.font = capFont
+      g.fillStyle = 'rgba(255,255,255,0.78)'
+      let ly = titleBase + capSize * 1.3 + 4
+      for (const line of capLines) {
+        g.fillText(line, pad, ly)
+        ly += capLineH
+      }
+
+      // Round arrow at the bottom right.
+      const ax = Wc - pad - arrowD / 2
+      const ay = Hc - pad - arrowD / 2
+      g.beginPath()
+      g.arc(ax, ay, arrowD / 2, 0, Math.PI * 2)
+      g.fillStyle = 'rgba(255,255,255,0.14)'
+      g.fill()
+      g.strokeStyle = 'rgba(255,255,255,0.5)'
+      g.lineWidth = 1
+      g.stroke()
+      g.fillStyle = '#ffffff'
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
+      g.font = `600 ${Math.max(13, arrowD * 0.42)}px Inter, system-ui, sans-serif`
+      g.fillText('↗', ax, ay + 0.5)
+
+      // Inner hairline border matching the site's card edges.
+      g.beginPath()
+      g.roundRect(0.5, 0.5, Wc - 1, Hc - 1, radius - 0.5)
+      g.strokeStyle = 'rgba(255,255,255,0.16)'
+      g.lineWidth = 1
+      g.stroke()
+
       gl.bindTexture(gl.TEXTURE_2D, textures[i])
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
@@ -263,16 +353,12 @@ export function ArcGallery({
       const phone = W < 640
       const upright = !phone && W < 1024 && H > W
       const w = phone
-        ? Math.min(W * 0.8, 380)
+        ? Math.min(W * 0.82, 390)
         : upright
-          ? Math.min(W * 0.64, 560)
-          : Math.min(W * 0.36, 600, (H * 0.72) / (0.044 * 1.6 + 1 / ratio + 0.033 * 5.15))
-      const name = Math.max(w * 0.044, 15)
-      const cap = Math.max(w * 0.033, 13)
-      const wrap = phone ? w * 0.92 : w * 0.66
-      const top = name * 1.6
-      const img = w / ratio
-      size = { w, h: top + img + cap * (1.1 + 1.35 * 3), img, top, name, cap, wrap }
+          ? Math.min(W * 0.68, 560)
+          : Math.min(W * 0.4, 560, H * 0.74 * ratio)
+      const h = w / ratio
+      size = { w, h }
       gap = phone ? 14 : upright ? 18 : 22
       paintAll()
     }
@@ -336,10 +422,10 @@ export function ArcGallery({
       gl.uniform1f(U.split, spl)
       gl.uniform1i(U.text, 0)
       gl.uniform1i(U.photo, 1)
-      gl.uniform4f(U.img, 0, size.top, size.w, size.img)
-      gl.uniform1f(U.radius, 10)
+      gl.uniform4f(U.img, 0, 0, size.w, size.h)
+      gl.uniform1f(U.radius, 18)
       const { parallax: par } = settings.current
-      const cy = H * 0.075
+      const cy = 0
       hovered = -1
       hits.length = 0
       let cursorMoving = false
@@ -363,8 +449,7 @@ export function ArcGallery({
         gl.uniform2f(U.center, x, cy)
         hits.push({ x, i })
         gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0)
-        const top = cy - size.h / 2 + size.top
-        if (ptr.inside && !drag.down && Math.abs(ptr.tx - x) < size.w / 2 && ptr.ty > top && ptr.ty < top + size.img) hovered = i
+        if (ptr.inside && !drag.down && Math.abs(ptr.tx - x) < size.w / 2 && Math.abs(ptr.ty - cy) < size.h / 2) hovered = i
       }
 
       if (dot) {
@@ -489,8 +574,7 @@ export function ArcGallery({
         const b = pane.getBoundingClientRect()
         const tx = e.clientX - b.left - b.width / 2
         const ty = e.clientY - b.top - b.height / 2
-        const top = H * 0.075 - size.h / 2 + size.top
-        const hit = hits.find((h) => Math.abs(tx - h.x) < size.w / 2 && ty > top && ty < top + size.img)
+        const hit = hits.find((h) => Math.abs(tx - h.x) < size.w / 2 && Math.abs(ty) < size.h / 2)
         if (hit) at = hit.i
       }
       if (at >= 0) selectRef.current?.(items[at])
@@ -540,7 +624,7 @@ export function ArcGallery({
       gl.deleteShader(vs)
       gl.deleteShader(fs)
     }
-  }, [items, accent, ink, titleWeight, captionWeight, ratio])
+  }, [items, titleWeight, captionWeight, ratio])
 
   if (fallback) {
     return (
@@ -568,7 +652,7 @@ export function ArcGallery({
     <div className={`relative ${className}`}>
       <div
         ref={panel}
-        className="relative h-[min(76svh,720px)] min-h-[460px] touch-pan-y select-none overflow-hidden"
+        className="relative h-[min(70svh,640px)] min-h-[420px] touch-pan-y select-none overflow-hidden"
         style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
       >
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden="true" />
