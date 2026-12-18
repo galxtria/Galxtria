@@ -130,7 +130,7 @@ export function Hero({ visible }) {
           {/* Baris: info kiri — particle agent tengah — sosmed kanan */}
           <div className="relative z-10 grid gap-8 md:grid-cols-[1fr_auto_1fr] md:gap-4 items-end">
             <div
-              className="hero-side order-2 md:order-1 text-center md:text-left md:pb-20"
+              className="hero-side hero-pan-left order-2 md:order-1 text-center md:text-left md:pb-20"
               style={{ transitionDelay: visible ? '120ms' : '0ms' }}
             >
               <p className="text-xl font-bold">{t('hero_role')}</p>
@@ -181,7 +181,7 @@ export function Hero({ visible }) {
             </div>
 
             <div
-              className="hero-side order-3 flex md:justify-end justify-center md:pb-20"
+              className="hero-side hero-pan-right order-3 flex md:justify-end justify-center md:pb-20"
               style={{ transitionDelay: visible ? '220ms' : '0ms' }}
             >
               <div className="flex md:flex-col flex-wrap justify-center gap-2.5">

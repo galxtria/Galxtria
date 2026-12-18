@@ -107,6 +107,7 @@ export function Skills() {
 
   return (
     <section id="skills" ref={ref} className="relative w-full scroll-mt-16 bg-white dark:bg-[#0b0b0d]">
+      <span aria-hidden className="skills-edge" />
       <div className="relative mx-auto w-full max-w-[1400px] px-6 md:px-12 py-16 md:py-24">
         <span data-skill-reveal aria-hidden className="skill-watermark watermark absolute top-6 left-1/2 -translate-x-1/2 text-[clamp(3rem,10vw,7rem)] font-black tracking-tight text-black/[0.05] dark:text-white/[0.06]">
           SKILLS

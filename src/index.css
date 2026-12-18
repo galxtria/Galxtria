@@ -364,47 +364,18 @@ html.vt-project::view-transition-new(root) {
 .work-scroll {
   margin-top: -100svh;
 }
-/* Bayangan tipis di atas lembar Work agar tepi terasa mengangkat, bukan memotong. */
-.work-scroll {
-  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.06);
-}
-.dark .work-scroll {
-  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.07);
-}
-.work-scroll::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 52px;
-  pointer-events: none;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.08), transparent);
-}
-.dark .work-scroll::before {
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent);
-}
-/* Konten hero mundur halus & larut tepat di bibir lembar Work yang naik. */
+/* Konten hero zoom-in + larut fokus saat lembar Work mengisi layar. */
 .hero-content {
-  transform: translate3d(0, calc(var(--hero-recede, 0) * -30px), 0)
-    scale(calc(1 - var(--hero-recede, 0) * 0.06));
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 calc(var(--hero-edge, 200vh) - 170px),
-    transparent calc(var(--hero-edge, 200vh) - 10px)
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    #000 calc(var(--hero-edge, 200vh) - 170px),
-    transparent calc(var(--hero-edge, 200vh) - 10px)
-  );
-  transform-origin: 50% 62%;
-  will-change: transform;
+  transform: translate3d(0, calc(var(--hero-zoom, 0) * -14px), 0)
+    scale(calc(1 + var(--hero-zoom, 0) * 0.09));
+  opacity: calc(1 - var(--hero-fade, 0));
+  transform-origin: 50% 56%;
+  will-change: transform, opacity;
 }
 .arc-expand {
-  transform: translate3d(0, calc((1 - var(--work-enter, 1)) * 64px), 0)
-    scale(calc(0.88 + var(--work-enter, 1) * 0.12));
-  opacity: var(--work-enter, 1);
+  transform: translate3d(0, calc((1 - var(--work-enter, 1)) * 60px), 0)
+    scale(calc(0.92 + var(--work-enter, 1) * 0.08));
+  opacity: calc(0.12 + var(--work-enter, 1) * 0.88);
   transform-origin: 50% 60%;
   will-change: transform, opacity;
 }
@@ -418,9 +389,8 @@ html.vt-project::view-transition-new(root) {
 @media (prefers-reduced-motion: reduce) {
   .hero-stage { height: auto; }
   .hero-sticky { position: static; height: auto; overflow: visible; }
-  .work-scroll { margin-top: 0; box-shadow: none; }
-  .work-scroll::before { display: none; }
-  .hero-content { transform: none; -webkit-mask-image: none; mask-image: none; }
+  .work-scroll { margin-top: 0; }
+  .hero-content { transform: none; opacity: 1; }
   .arc-expand { transform: none; opacity: 1; }
   .work-exit { transform: none; opacity: 1; }
 }
@@ -540,6 +510,8 @@ html.vt-splash::view-transition-new(root) {
   transform: none;
   pointer-events: auto;
 }
+.hero-pan-left { translate: calc(var(--hero-fade, 0) * -72px) 0; }
+.hero-pan-right { translate: calc(var(--hero-fade, 0) * 72px) 0; }
 .hero-word-parallax {
   transform: translate3d(calc(var(--hero-mx, 0) * -2px), calc(var(--hero-my, 0) * -2px), 0);
   will-change: transform;
@@ -987,6 +959,18 @@ body {
 }
 
 /* ── Skills: index / spec-sheet reveal ── */
+.skills-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.12);
+  transform: scaleX(var(--skills-edge, 1));
+  transform-origin: center;
+  pointer-events: none;
+}
+.dark .skills-edge { background: rgba(255, 255, 255, 0.12); }
 .skill-watermark {
   opacity: 0;
   transition: opacity 1.2s ease;
@@ -1162,6 +1146,24 @@ body {
 .exp-dot {
   transform: scale(calc(0.55 + var(--exp-in, 1) * 0.45));
   opacity: calc(0.4 + var(--exp-in, 1) * 0.6);
+}
+.exp-inner { opacity: calc(1 - var(--exp-exit, 0) * 0.35); }
+/* Background → Contact: lembar Contact naik sebagai kubah lalu merata. */
+#contact {
+  z-index: 20;
+  --contact-rx: 3.5rem;
+  --contact-ry: 3.5rem;
+  border-radius: var(--contact-rx) var(--contact-rx) 0 0 / var(--contact-ry) var(--contact-ry) 0 0;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.08), 0 -28px 56px -24px rgba(0, 0, 0, 0.5);
+}
+.dark #contact {
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.06), 0 -28px 56px -24px rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 767px) {
+  #contact {
+    --contact-rx: 2rem;
+    --contact-ry: 2rem;
+  }
 }
 
 /* ── Work editorial: panah judul + fill kata pertama, tanpa garis sweep ── */

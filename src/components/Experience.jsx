@@ -51,7 +51,7 @@ export function Experience() {
       <span data-exp-head aria-hidden className="exp-watermark watermark pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 whitespace-nowrap text-[clamp(3.5rem,11vw,8rem)] font-black tracking-tight text-white/[0.05] dark:text-black/[0.06]">
         BACKGROUND
       </span>
-      <div className="relative mx-auto w-full max-w-[1400px] px-6 md:px-12 py-16 md:py-24">
+      <div className="exp-inner relative mx-auto w-full max-w-[1400px] px-6 md:px-12 py-16 md:py-24">
         <div data-exp-head className="exp-head flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-2xl md:text-4xl font-black tracking-tight">{t('exp_title')}</h2>
           <p className="exp-meta font-mono text-[11px] uppercase tracking-[0.22em] text-white/40 dark:text-black/50">
