@@ -55,7 +55,7 @@ export function Work() {
   }, [filter, techFilter, lang])
 
   return (
-    <section id="work" ref={ref} className="relative w-full scroll-mt-16 bg-white dark:bg-[#0b0b0d]">
+    <section id="work" ref={ref} className="relative w-full scroll-mt-16 overflow-x-clip bg-white dark:bg-[#0b0b0d]">
       <div className="relative mx-auto w-full max-w-[1400px] px-6 md:px-12 py-16 md:py-24">
         <span data-reveal="fade" aria-hidden className="watermark absolute top-6 left-1/2 -translate-x-1/2 text-[clamp(3rem,10vw,7rem)] font-black tracking-tight text-black/[0.05] dark:text-white/[0.06]">
           PORTFOLIO
@@ -119,25 +119,28 @@ export function Work() {
 
         <div className="relative mt-8 md:mt-10">
           {items.length > 0 && (
-            <ArcGallery
-              items={items}
-              curve={1}
-              split={1}
-              parallax={1}
-              ratio={1.32}
-              titleWeight={800}
-              captionWeight={400}
-              scrollReveal
-              onSelect={(item) => {
-                setActive(item.projectIndex)
-                safeTrack('open_project', { project: item.short, source: 'arc_gallery' })
-              }}
-              cursor={
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black px-2 text-center text-[9px] font-bold uppercase leading-tight tracking-[0.08em] text-white shadow-[0_16px_36px_-12px_rgba(0,0,0,0.55)] dark:bg-white dark:text-black">
-                  {t('view_details_short')}
-                </span>
-              }
-            />
+            /* Full-bleed: galeri keluar dari grid konten dan memenuhi lebar viewport */
+            <div className="relative left-1/2 w-screen -translate-x-1/2">
+              <ArcGallery
+                items={items}
+                curve={1}
+                split={1}
+                parallax={1}
+                ratio={1.32}
+                titleWeight={800}
+                captionWeight={400}
+                scrollReveal
+                onSelect={(item) => {
+                  setActive(item.projectIndex)
+                  safeTrack('open_project', { project: item.short, source: 'arc_gallery' })
+                }}
+                cursor={
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black px-2 text-center text-[9px] font-bold uppercase leading-tight tracking-[0.08em] text-white shadow-[0_16px_36px_-12px_rgba(0,0,0,0.55)] dark:bg-white dark:text-black">
+                    {t('view_details_short')}
+                  </span>
+                }
+              />
+            </div>
           )}
         </div>
 

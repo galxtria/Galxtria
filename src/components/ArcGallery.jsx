@@ -680,7 +680,7 @@ export function ArcGallery({
       <div
         ref={panel}
         data-arc-panel
-        className="relative h-[min(70svh,640px)] min-h-[420px] touch-pan-y select-none overflow-hidden"
+        className="relative h-[min(60svh,540px)] min-h-[360px] touch-pan-y select-none overflow-hidden"
         style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
       >
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden="true" />
