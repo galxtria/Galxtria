@@ -278,8 +278,7 @@ export function ArcGallery({
         g.textBaseline = 'middle'
         g.fillText(text, bx + 8, pad + pillH / 2 + 0.5)
       }
-      drawPill(`${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`, 'left')
-      if (it.meta) drawPill(it.meta, 'right')
+      if (it.meta) drawPill(it.meta, 'left')
       if ('letterSpacing' in g) g.letterSpacing = '0px'
 
       // Title + 2-line caption.
