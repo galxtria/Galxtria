@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { arcLayout } from '../utils/arcLayout.js'
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
@@ -38,6 +39,10 @@ in vec2 vUv;
 in float vBack;
 out vec4 o;
 
+float hash21(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
 vec2 photoUv(vec2 local) {
   float rect = uImg.z / uImg.w;
   vec2 fit = rect > uPhotoAspect ? vec2(1.0, uPhotoAspect / rect) : vec2(rect / uPhotoAspect, 1.0);
@@ -46,9 +51,19 @@ vec2 photoUv(vec2 local) {
 }
 
 void main() {
-  float edge = 1.0 - uReveal * 1.12;
-  float shown = smoothstep(edge - 0.06, edge + 0.06, vUv.y);
-  if (shown <= 0.0) discard;
+  if (uReveal <= 0.002) discard;
+  // Aquarium build: the card is assembled from a dot grid that solidifies,
+  // driven by scroll progress (uReveal).
+  vec2 grid = vUv * vec2(44.0, 30.0);
+  vec2 cell = floor(grid);
+  vec2 cf = fract(grid) - 0.5;
+  float n = hash21(cell);
+  float order = (1.0 - vUv.y) * 0.55 + n * 0.45;
+  float appear = smoothstep(order - 0.05, order + 0.05, uReveal * 1.08);
+  float dotMask = smoothstep(0.38, 0.22, length(cf));
+  float solid = smoothstep(0.68, 0.97, uReveal);
+  float shown = appear * mix(dotMask, 1.0, solid);
+  if (shown <= 0.002) discard;
   vec2 split = vec2(uSplit, 0.0);
 
   vec4 tc = texture(uText, vUv);
@@ -91,16 +106,17 @@ export function ArcGallery({
   captionWeight = 400,
   cursor,
   onSelect,
+  scrollReveal = false,
   className = '',
 }) {
   const panel = useRef(null)
   const canvas = useRef(null)
   const selectRef = useRef(onSelect)
-  const settings = useRef({ curve, split, parallax })
+  const settings = useRef({ curve, split, parallax, scrollReveal })
   const [fallback, setFallback] = useState(false)
   selectRef.current = onSelect
   useEffect(() => {
-    settings.current = { curve, split, parallax }
+    settings.current = { curve, split, parallax, scrollReveal }
   })
 
   useEffect(() => {
@@ -350,16 +366,9 @@ export function ArcGallery({
       dpr = Math.min(2, window.devicePixelRatio || 1)
       el.width = Math.round(W * dpr)
       el.height = Math.round(H * dpr)
-      const phone = W < 640
-      const upright = !phone && W < 1024 && H > W
-      const w = phone
-        ? Math.min(W * 0.82, 390)
-        : upright
-          ? Math.min(W * 0.68, 560)
-          : Math.min(W * 0.4, 560, H * 0.74 * ratio)
-      const h = w / ratio
-      size = { w, h }
-      gap = phone ? 14 : upright ? 18 : 22
+      const m = arcLayout(W, H, ratio)
+      size = { w: m.w, h: m.h }
+      gap = m.gap
       paintAll()
     }
 
@@ -386,7 +395,7 @@ export function ArcGallery({
         revealed = true
         born = performance.now()
       }
-      const { curve: cv, split: sp } = settings.current
+      const { curve: cv, split: sp, scrollReveal: scrollDrive } = settings.current
       const stepPx = size.w + gap
       if (!drag.down) {
         drag.off += drag.vel * dt
@@ -430,15 +439,29 @@ export function ArcGallery({
       hits.length = 0
       let cursorMoving = false
       const since = reduced ? 99 : (performance.now() - born) / 1000
+      let scrollRevealValue = null
+      if (scrollDrive && !reduced) {
+        const gr = pane.getBoundingClientRect()
+        scrollRevealValue = clamp((window.innerHeight - gr.top) / Math.max(1, window.innerHeight * 0.58))
+      }
       const base = Math.floor(pos.x)
       const reach = Math.ceil((W / 2 + size.w) / stepPx) + 1
       for (let k = base - reach; k <= base + reach; k++) {
         const i = ((k % n) + n) % n
         const x = (k - pos.x) * stepPx
         if (Math.abs(x) > W / 2 + size.w) continue
-        const t = clamp((since - 0.15 - ((x + W / 2) / W) * 0.45) / 1.1)
-        const rv = 1 - (1 - t) ** 3
-        if (rv <= 0) continue
+        let rv
+        if (reduced) rv = 1
+        else if (scrollRevealValue !== null) {
+          const stagger = ((x + W / 2) / W) * 0.2
+          const t = clamp((scrollRevealValue - stagger) / 0.8)
+          rv = t * t * (3 - 2 * t)
+          if (rv <= 0) continue
+        } else {
+          const t = clamp((since - 0.15 - ((x + W / 2) / W) * 0.45) / 1.1)
+          rv = 1 - (1 - t) ** 3
+          if (rv <= 0) continue
+        }
         gl.uniform1f(U.reveal, rv)
         gl.uniform1f(U.par, reduced ? 0 : clamp(x / (W * 0.5), -1.4, 1.4) * par)
         gl.uniform1f(U.aspect, pictures[i].naturalWidth ? pictures[i].naturalWidth / pictures[i].naturalHeight : ratio)
@@ -463,8 +486,11 @@ export function ArcGallery({
       }
       el.style.cursor = hovered >= 0 ? 'pointer' : ''
 
+      const revealRunning = scrollDrive
+        ? !reduced && scrollRevealValue !== null && scrollRevealValue < 1
+        : Number.isFinite(since) && since < 2
       const moving =
-        (Number.isFinite(since) && since < 2) ||
+        revealRunning ||
         Math.abs(goal - pos.x) > 1e-4 ||
         Math.abs(pos.v) > 1e-3 ||
         bend.x > 1e-3 ||
@@ -519,6 +545,7 @@ export function ArcGallery({
       }, 80)
     })
     ro.observe(pane)
+    window.addEventListener('scroll', wake, { passive: true })
     wake()
 
     const onMove = (e) => {
@@ -615,6 +642,7 @@ export function ArcGallery({
       pane.removeEventListener('pointerup', onUp)
       pane.removeEventListener('pointercancel', onUp)
       el.removeEventListener('click', onClick)
+      window.removeEventListener('scroll', wake)
       textures.forEach((t) => gl.deleteTexture(t))
       photos.forEach((t) => gl.deleteTexture(t))
       gl.deleteBuffer(vbo)
@@ -652,6 +680,7 @@ export function ArcGallery({
     <div className={`relative ${className}`}>
       <div
         ref={panel}
+        data-arc-panel
         className="relative h-[min(70svh,640px)] min-h-[420px] touch-pan-y select-none overflow-hidden"
         style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
       >

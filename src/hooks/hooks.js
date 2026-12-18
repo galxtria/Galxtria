@@ -76,17 +76,26 @@ export function useScrollFx() {
         const off = (r.top + r.height / 2 - vh / 2) / vh
         el.style.translate = `0 ${(-off * 28).toFixed(1)}px`
       })
+      // Hero exit: figur partikel meluncur turun halus sambil memudar saat
+      // scroll menuju Selected Work.
       const hero = document.getElementById('home')
-      if (hero && !mobile) {
+      if (hero) {
         const hr = hero.getBoundingClientRect()
         const hp = Math.max(0, Math.min(1, -hr.top / (hr.height || 1)))
         document.querySelectorAll('[data-hero-depth]').forEach((el) => {
-          const factor = el.getAttribute('data-hero-depth') === 'title' ? 30 : 12
-          el.style.transform = `translate3d(0, ${(hp * factor).toFixed(2)}px, 0)`
+          if (el.getAttribute('data-hero-depth') === 'title') {
+            el.style.transform = `translate3d(0, ${(hp * 30).toFixed(2)}px, 0)`
+            el.style.opacity = ''
+            return
+          }
+          const fade = 1 - Math.min(1, Math.max(0, (hp - 0.22) / 0.62))
+          el.style.transform = `translate3d(0, ${(hp * 170).toFixed(2)}px, 0) scale(${(1 - hp * 0.09).toFixed(3)})`
+          el.style.opacity = fade.toFixed(3)
         })
       } else {
         document.querySelectorAll('[data-hero-depth]').forEach((el) => {
           el.style.transform = ''
+          el.style.opacity = ''
         })
       }
       document.querySelectorAll('[data-timeline]').forEach((col) => {

@@ -332,25 +332,6 @@ html.vt-project::view-transition-new(root) {
   to { opacity: 1; }
 }
 
-/* ── Hero → Selected Work: lembar kerja naik dengan tepi membulat + dust dots ── */
-.work-sheet::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 190px;
-  pointer-events: none;
-  background-image: radial-gradient(currentColor 1px, transparent 1.2px);
-  background-size: 18px 18px;
-  color: #111;
-  opacity: 0.1;
-  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
-  mask-image: linear-gradient(to bottom, #000, transparent);
-}
-.dark .work-sheet::before {
-  color: #f4f2ed;
-  opacity: 0.13;
-}
-
 /* ── Splash → hero: brand morph ── */
 .splash-brand {
   view-transition-name: brand;
