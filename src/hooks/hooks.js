@@ -88,8 +88,8 @@ export function useScrollFx() {
             el.style.opacity = ''
             return
           }
-          const fade = 1 - Math.min(1, Math.max(0, (hp - 0.22) / 0.62))
-          el.style.transform = `translate3d(0, ${(hp * 170).toFixed(2)}px, 0) scale(${(1 - hp * 0.09).toFixed(3)})`
+          const fade = 1 - Math.min(1, Math.max(0, (hp - 0.42) / 0.5))
+          el.style.transform = `translate3d(0, ${(hp * 90).toFixed(2)}px, 0) scale(${(1 - hp * 0.04).toFixed(3)})`
           el.style.opacity = fade.toFixed(3)
         })
       } else {

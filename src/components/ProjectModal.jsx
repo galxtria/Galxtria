@@ -6,7 +6,8 @@ import { Thumbnail } from './primitives.jsx'
 export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext, paused }) {
   const { lang, t } = useLang()
   const L = (v) => localize(lang, v)
-  const modalRef = useRef(null)
+  const scrollRef = useRef(null)
+  const barRef = useRef(null)
   const [copiedCmd, setCopiedCmd] = useState(false)
   useEffect(() => {
     const onKey = (e) => {
@@ -23,6 +24,12 @@ export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext,
       document.body.style.overflow = ''
     }
   }, [onClose, onPrev, onNext, paused, p.short])
+
+  // Reset scroll + progress when switching projects.
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0
+    if (barRef.current) barRef.current.style.transform = 'scaleX(0)'
+  }, [p.short])
 
   const copyRunLocal = async () => {
     if (!p.runLocal) return
@@ -49,61 +56,79 @@ export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext,
     lang
   )
   const goSection = (id) => {
-    const root = modalRef.current
+    const root = scrollRef.current
     if (!root) return
     const el = root.querySelector(`[data-sec="${id}"]`)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (!el) return
+    const top = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 12
+    root.scrollTo({ top, behavior: 'smooth' })
+  }
+  const onContentScroll = (e) => {
+    const el = e.currentTarget
+    const max = el.scrollHeight - el.clientHeight
+    const progress = max > 0 ? el.scrollTop / max : 0
+    if (barRef.current) barRef.current.style.transform = `scaleX(${progress.toFixed(4)})`
   }
 
   return (
     <div
-      className="backdrop-in fixed inset-0 z-[80] flex items-end justify-center bg-black/65 p-0 backdrop-blur-md sm:items-center sm:p-6"
+      className="backdrop-in fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-0 backdrop-blur-md sm:items-center sm:p-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={p.title}
     >
       <div
-        ref={modalRef}
         onClick={(e) => e.stopPropagation()}
-        className="modal-in relative flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-t-[2rem] border border-black/10 bg-white shadow-2xl dark:border-white/10 dark:bg-[#111113] sm:max-h-[90vh] sm:rounded-[2rem] md:grid md:h-[min(86vh,780px)] md:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)]"
+        className="modal-in relative flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-t-[2rem] border border-black/10 bg-white shadow-[0_40px_100px_-24px_rgba(0,0,0,0.65)] dark:border-white/10 dark:bg-[#111113] sm:max-h-[92vh] sm:rounded-[2rem] md:grid md:h-[min(88vh,820px)] md:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)]"
       >
         <button
           onClick={onClose}
           aria-label={t('modal_close_details')}
-          className="absolute top-4 right-4 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/90 text-black/70 shadow-lg backdrop-blur transition-colors hover:border-black hover:text-black dark:border-white/15 dark:bg-black/60 dark:text-white/70 dark:hover:border-white dark:hover:text-white"
+          className="absolute top-4 right-4 z-40 flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/90 text-black/70 shadow-lg backdrop-blur transition-colors hover:border-black hover:text-black dark:border-white/15 dark:bg-black/60 dark:text-white/70 dark:hover:border-white dark:hover:text-white"
         >
           ✕
         </button>
 
-        {/* Visual cover: sticky/full-height di desktop */}
-        <div className="relative h-[230px] shrink-0 overflow-hidden border-b border-black/10 bg-zinc-100 dark:border-white/10 dark:bg-white/[0.04] sm:h-[290px] md:h-full md:border-r md:border-b-0">
+        {/* Visual: panel gelap dengan dot field + frame cover mengambang */}
+        <div className="modal-visual relative flex h-[240px] shrink-0 items-center justify-center overflow-hidden bg-[#0b0b0e] sm:h-[300px] md:h-full md:border-r md:border-white/10">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -bottom-10 -left-4 select-none text-[11rem] leading-none font-black tracking-tighter text-white/[0.045]"
+          >
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <div aria-hidden className="modal-visual-dots pointer-events-none absolute inset-0" />
+          <span
+            aria-hidden
+            className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/80 backdrop-blur sm:top-5 sm:left-5"
+          >
+            {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} · {p.year}
+          </span>
+
           <button
             onClick={onZoom}
             title={t('modal_enlarge_title')}
-            className="group/img relative block h-full w-full cursor-zoom-in text-left"
+            className="group/img relative z-10 mx-5 block w-[calc(100%-2.5rem)] max-w-[540px] cursor-zoom-in text-left sm:mx-8 md:mx-7"
           >
             <div
-              className={`project-vt relative h-full w-full overflow-hidden bg-gradient-to-br ${
-                p.frame === 'phone' ? p.tint || 'from-zinc-100 to-zinc-200' : 'from-zinc-100 to-zinc-200'
-              } dark:from-white/10 dark:to-white/5`}
+              key={p.short}
+              className={`modal-swap project-vt relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${
+                p.frame === 'phone' ? p.tint || 'from-zinc-800 to-zinc-900' : 'from-zinc-800 to-zinc-900'
+              } shadow-[0_36px_70px_-24px_rgba(0,0,0,0.9)] transition-transform duration-500 group-hover/img:-translate-y-1`}
             >
-              <Thumbnail
-                p={p}
-                zoom={false}
-                vivid
-                fill
-                fit={p.frame === 'phone' ? 'object-contain' : 'object-cover object-top'}
-                imgClass={p.frame === 'phone' ? 'p-4' : ''}
-              />
-              <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
-              <span className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white backdrop-blur">
-                {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-              </span>
-              <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/80 backdrop-blur">
-                {p.year} · {L(p.category)}
-              </span>
-              <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-white/85 opacity-100 backdrop-blur transition-opacity sm:opacity-0 sm:group-hover/img:opacity-100">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                <Thumbnail
+                  p={p}
+                  zoom={false}
+                  vivid
+                  fill
+                  fit={p.frame === 'phone' ? 'object-contain object-center p-3' : 'object-cover object-top'}
+                />
+                <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-white/[0.04]" />
+                <span aria-hidden className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />
+              </div>
+              <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-white/90 opacity-100 backdrop-blur transition-opacity sm:opacity-0 sm:group-hover/img:opacity-100">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M15 3h6v6" />
                   <path d="M9 21H3v-6" />
@@ -114,12 +139,21 @@ export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext,
               </span>
             </div>
           </button>
+
+          <div className="absolute bottom-4 left-4 z-20 hidden items-center gap-2 md:flex">
+            <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/65">
+              {L(p.tags)[0]}
+            </span>
+            <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/65">
+              {p.role}
+            </span>
+          </div>
         </div>
 
-        {/* Detail panel */}
+        {/* Detail panel: header tetap, konten scroll, footer aksi tetap */}
         <div className="flex min-h-0 flex-1 flex-col md:h-full">
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-7 pb-6 sm:px-8 md:px-9 md:pt-9">
-            <div className="flex flex-wrap items-center gap-2.5 pr-12">
+          <div className="shrink-0 border-b border-black/10 px-6 pt-6 pb-4 dark:border-white/10 sm:px-8 md:px-9">
+            <div className="flex flex-wrap items-center gap-2.5 pr-10">
               <span className="rounded-full bg-black px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white dark:bg-white dark:text-black">
                 {L(p.category)}
               </span>
@@ -127,10 +161,10 @@ export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext,
                 {p.year} · {L(p.tags)[0]} · {fill(t('min_read'), { n: minutes })}
               </span>
             </div>
-            <h3 className="mt-3 text-3xl leading-[1.05] font-black tracking-tight md:text-[2.35rem]">{p.title}</h3>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-black/55 dark:text-white/55">{L(p.desc)}</p>
-
-            <nav aria-label="TOC" className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-1">
+            <h3 key={`t-${p.short}`} className="modal-swap mt-2.5 text-2xl leading-[1.05] font-black tracking-tight md:text-[2.15rem]">
+              {p.title}
+            </h3>
+            <nav aria-label="TOC" className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto pb-1">
               {sections.map((s) => (
                 <button
                   key={s.id}
@@ -141,138 +175,147 @@ export function ProjectModal({ p, index, total, onClose, onZoom, onPrev, onNext,
                 </button>
               ))}
             </nav>
+          </div>
 
-            <div className="mt-6 space-y-6">
-              {sections.map((s, si) => (
-                <section key={s.id} data-sec={s.id} className="scroll-mt-4 border-t border-black/10 pt-5 dark:border-white/10">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-black/35 dark:text-white/35">
-                      {String(si + 1).padStart(2, '0')}
-                    </span>
-                    <h4 className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-black/55 dark:text-white/55">
-                      {s.title}
-                    </h4>
-                  </div>
-                  {s.list ? (
-                    <ul className="mt-2.5 space-y-2">
-                      {s.list.map((li) => (
-                        <li key={li} className="flex gap-2.5 text-sm leading-relaxed text-black/65 dark:text-white/65">
-                          <span aria-hidden className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-black/45 dark:bg-white/45" />
-                          {li}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-2.5 text-sm leading-relaxed text-black/65 dark:text-white/65">{s.body}</p>
-                  )}
-                </section>
-              ))}
+          <div
+            ref={scrollRef}
+            onScroll={onContentScroll}
+            className="relative min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8 md:px-9"
+          >
+            <span aria-hidden className="pointer-events-none sticky top-0 z-10 -mx-6 mb-4 block h-[2px] -translate-y-5 overflow-hidden bg-black/5 sm:-mx-8 md:-mx-9 dark:bg-white/10">
+              <span ref={barRef} className="block h-full w-full origin-left scale-x-0 bg-black dark:bg-white" />
+            </span>
+            <div key={`b-${p.short}`} className="modal-swap">
+              <p className="max-w-xl text-sm leading-relaxed text-black/60 dark:text-white/60">{L(p.desc)}</p>
 
-              {p.runLocal && (
-                <section data-sec="run" className="scroll-mt-4 border-t border-black/10 pt-5 dark:border-white/10">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-black/35 dark:text-white/35">
-                      {String(sections.length + 1).padStart(2, '0')}
-                    </span>
-                    <h4 className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-black/55 dark:text-white/55">
-                      {t('run_local')}
-                    </h4>
-                  </div>
-                  <div className="mt-2.5 flex items-start justify-between gap-3 rounded-2xl border border-white/10 bg-[#0e0e10] p-4 text-white/80 shadow-inner">
-                    <code className="min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-white/80">
-                      {p.runLocal.replace(/; /g, '\n')}
-                    </code>
-                    <button
-                      onClick={copyRunLocal}
-                      className="shrink-0 rounded-full border border-white/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-white/75 transition-colors hover:border-white hover:text-white"
+              <div className="mt-5 space-y-5">
+                {sections.map((s, si) => (
+                  <section key={s.id} data-sec={s.id} className="scroll-mt-4 border-t border-black/10 pt-5 dark:border-white/10">
+                    <div className="flex items-baseline gap-3">
+                      <span className="font-mono text-[10px] tracking-[0.2em] text-black/35 dark:text-white/35">
+                        {String(si + 1).padStart(2, '0')}
+                      </span>
+                      <h4 className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-black/55 dark:text-white/55">
+                        {s.title}
+                      </h4>
+                    </div>
+                    {s.list ? (
+                      <ul className="mt-2.5 space-y-2">
+                        {s.list.map((li) => (
+                          <li key={li} className="flex gap-2.5 text-sm leading-relaxed text-black/65 dark:text-white/65">
+                            <span aria-hidden className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-black/45 dark:bg-white/45" />
+                            {li}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2.5 text-sm leading-relaxed text-black/65 dark:text-white/65">{s.body}</p>
+                    )}
+                  </section>
+                ))}
+
+                {p.runLocal && (
+                  <section data-sec="run" className="scroll-mt-4 border-t border-black/10 pt-5 dark:border-white/10">
+                    <div className="flex items-baseline gap-3">
+                      <span className="font-mono text-[10px] tracking-[0.2em] text-black/35 dark:text-white/35">
+                        {String(sections.length + 1).padStart(2, '0')}
+                      </span>
+                      <h4 className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-black/55 dark:text-white/55">
+                        {t('run_local')}
+                      </h4>
+                    </div>
+                    <div className="mt-2.5 flex items-start justify-between gap-3 rounded-2xl border border-white/10 bg-[#0c0c0f] p-4 text-white/80 shadow-inner">
+                      <code className="min-w-0 flex-1 font-mono text-[11px] leading-relaxed break-all whitespace-pre-wrap text-white/80">
+                        {p.runLocal.replace(/; /g, '\n')}
+                      </code>
+                      <button
+                        onClick={copyRunLocal}
+                        className="shrink-0 rounded-full border border-white/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-white/75 transition-colors hover:border-white hover:text-white"
+                      >
+                        {copiedCmd ? t('copied_cmd') : t('copy_cmd')}
+                      </button>
+                    </div>
+                  </section>
+                )}
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-2 border-t border-black/10 pt-5 dark:border-white/10">
+                {p.tech.map((tech) => {
+                  const href = p.stackLinks?.[tech]
+                  const pillCls =
+                    'inline-flex items-center gap-2 rounded-full border border-black/10 bg-zinc-50 px-3.5 py-1.5 text-[12px] font-medium text-black/75 dark:border-white/10 dark:bg-white/10 dark:text-white/80'
+                  const inner = (
+                    <>
+                      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-black dark:bg-white" />
+                      {tech}
+                    </>
+                  )
+                  return href ? (
+                    <a
+                      key={tech}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => safeTrack('stack_doc_click', { project: p.short, stack: tech })}
+                      title={`${tech} docs`}
+                      className={`${pillCls} transition-colors hover:border-black/30 dark:hover:border-white/30`}
                     >
-                      {copiedCmd ? t('copied_cmd') : t('copy_cmd')}
-                    </button>
-                  </div>
-                </section>
-              )}
+                      {inner}
+                      <span aria-hidden className="text-[10px] opacity-50">↗</span>
+                    </a>
+                  ) : (
+                    <span key={tech} className={pillCls}>
+                      {inner}
+                    </span>
+                  )
+                })}
+              </div>
             </div>
+          </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {p.tech.map((tech) => {
-                const href = p.stackLinks?.[tech]
-                const pillCls =
-                  'inline-flex items-center gap-2 rounded-full border border-black/10 bg-zinc-50 px-3.5 py-1.5 text-[12px] font-medium text-black/75 dark:border-white/10 dark:bg-white/10 dark:text-white/80'
-                const inner = (
-                  <>
-                    <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-black dark:bg-white" />
-                    {tech}
-                  </>
-                )
-                return href ? (
+          <div className="shrink-0 border-t border-black/10 bg-white/95 px-6 py-4 backdrop-blur dark:border-white/10 dark:bg-[#111113]/95 sm:px-8 md:px-9">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={onPrev}
+                  aria-label={t('modal_prev_aria')}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-black/60 transition-colors hover:border-black hover:text-black dark:border-white/15 dark:text-white/60 dark:hover:border-white dark:hover:text-white"
+                >
+                  ←
+                </button>
+                <button
+                  onClick={onNext}
+                  aria-label={t('modal_next_aria')}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-black/60 transition-colors hover:border-black hover:text-black dark:border-white/15 dark:text-white/60 dark:hover:border-white dark:hover:text-white"
+                >
+                  →
+                </button>
+                <span className="ml-1 font-mono text-[11px] tracking-[0.2em] text-black/40 dark:text-white/40">
+                  {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {p.demo && (
                   <a
-                    key={tech}
-                    href={href}
+                    href={p.demo}
                     target="_blank"
                     rel="noreferrer"
-                    onClick={() => safeTrack('stack_doc_click', { project: p.short, stack: tech })}
-                    title={`${tech} docs`}
-                    className={`${pillCls} transition-colors hover:border-black/30 dark:hover:border-white/30`}
+                    onClick={() => safeTrack('demo_click', { project: p.short, source: 'modal' })}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-black/15 px-4 py-2.5 text-[12px] font-semibold text-black/70 transition-colors hover:border-black hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white dark:hover:text-white"
                   >
-                    {inner}
-                    <span aria-hidden className="text-[10px] opacity-50">↗</span>
+                    {t('btn_demo')} <span aria-hidden>↗</span>
                   </a>
-                ) : (
-                  <span key={tech} className={pillCls}>
-                    {inner}
-                  </span>
-                )
-              })}
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href={p.github}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => safeTrack('github_click', { project: p.short, source: 'modal' })}
-                className="btn-shine inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
-              >
-                {t('btn_github')} <span aria-hidden>↗</span>
-              </a>
-              {p.demo && (
+                )}
                 <a
-                  href={p.demo}
+                  href={p.github}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => safeTrack('demo_click', { project: p.short, source: 'modal' })}
-                  className="inline-flex items-center gap-2 rounded-full border border-black/15 px-5 py-2.5 text-[12px] font-semibold text-black/70 transition-colors hover:border-black hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white dark:hover:text-white"
+                  onClick={() => safeTrack('github_click', { project: p.short, source: 'modal' })}
+                  className="btn-shine inline-flex items-center gap-1.5 rounded-full bg-black px-4 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
                 >
-                  {t('btn_demo')} <span aria-hidden>↗</span>
+                  {t('btn_github')} <span aria-hidden>↗</span>
                 </a>
-              )}
-              <button
-                onClick={onClose}
-                className="inline-flex items-center gap-2 rounded-full border border-black/15 px-5 py-2.5 text-[12px] font-semibold text-black/70 transition-colors hover:border-black hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white dark:hover:text-white"
-              >
-                {t('modal_close')}
-              </button>
-            </div>
-
-            {/* Prev / Next antar project */}
-            <div className="mt-6 flex items-center justify-between border-t border-black/10 pt-4 dark:border-white/10">
-              <button
-                onClick={onPrev}
-                aria-label={t('modal_prev_aria')}
-                className="inline-flex items-center gap-2 rounded-full px-3 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-black/50 transition-colors hover:bg-black/5 hover:text-black dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
-              >
-                <span aria-hidden>←</span> {t('modal_prev')}
-              </button>
-              <span className="font-mono text-[11px] tracking-[0.2em] text-black/40 dark:text-white/40">
-                {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-              </span>
-              <button
-                onClick={onNext}
-                aria-label={t('modal_next_aria')}
-                className="inline-flex items-center gap-2 rounded-full px-3 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-black/50 transition-colors hover:bg-black/5 hover:text-black dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
-              >
-                {t('modal_next')} <span aria-hidden>→</span>
-              </button>
+              </div>
             </div>
           </div>
         </div>

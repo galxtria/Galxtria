@@ -60,7 +60,8 @@ void main() {
   float n = hash21(cell);
   float order = (1.0 - vUv.y) * 0.55 + n * 0.45;
   float appear = smoothstep(order - 0.05, order + 0.05, uReveal * 1.08);
-  float dotMask = smoothstep(0.38, 0.22, length(cf));
+  float dotRadius = 0.23 + 0.15 * n;
+  float dotMask = smoothstep(dotRadius + 0.12, dotRadius - 0.02, length(cf));
   float solid = smoothstep(0.68, 0.97, uReveal);
   float shown = appear * mix(dotMask, 1.0, solid);
   if (shown <= 0.002) discard;

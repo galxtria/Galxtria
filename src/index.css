@@ -304,6 +304,28 @@ body {
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 .modal-in { animation: modal-in 0.45s cubic-bezier(0.16,1,0.3,1) forwards; }
+.modal-visual {
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 42%, rgba(255, 255, 255, 0.09), transparent 70%),
+    linear-gradient(160deg, #121215 0%, #0a0a0d 100%);
+}
+.modal-visual-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.2px);
+  background-size: 17px 17px;
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 12%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 12%, transparent 78%);
+}
+.modal-swap {
+  animation: modal-swap 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes modal-swap {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-swap { animation: none; }
+}
 @keyframes backdrop-in {
   from { opacity: 0; } to { opacity: 1; }
 }
