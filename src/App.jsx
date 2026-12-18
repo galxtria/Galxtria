@@ -8,7 +8,6 @@ import { Skills } from './components/Skills.jsx'
 import { Work } from './components/Work.jsx'
 import { Experience } from './components/Experience.jsx'
 import { BackToTop, Contact } from './components/Contact.jsx'
-import { HalftoneWipe } from './components/HalftoneWipe.jsx'
 
 export default function App() {
   const [loaded, setLoaded] = useState(false)
@@ -64,7 +63,6 @@ export default function App() {
           </main>
           <SectionDots visible={loaded} />
           <BackToTop visible={loaded} />
-          <HalftoneWipe />
         </>
       )}
     </div>

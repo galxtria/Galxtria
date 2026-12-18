@@ -76,25 +76,21 @@ export function useScrollFx() {
         const off = (r.top + r.height / 2 - vh / 2) / vh
         el.style.translate = `0 ${(-off * 28).toFixed(1)}px`
       })
-      // Hero pinned stage: figur sedikit mundur/mengecil saat lembar Work naik.
+      // Hero pinned stage: konten hero mundur & larut di bibir lembar Work yang naik.
+      const stage = document.querySelector('.hero-stage')
       const sticky = document.querySelector('.hero-sticky')
-      if (sticky) {
-        const unit = sticky.offsetHeight || vh || 1
-        const hp = Math.max(0, Math.min(1, window.scrollY / unit))
-        document.querySelectorAll('[data-hero-depth]').forEach((el) => {
-          if (el.getAttribute('data-hero-depth') === 'title') {
-            el.style.transform = `translate3d(0, ${(hp * 24).toFixed(2)}px, 0)`
-            el.style.opacity = ''
-            return
-          }
-          el.style.transform = `translate3d(0, ${(hp * 48).toFixed(2)}px, 0) scale(${(1 - hp * 0.045).toFixed(3)})`
-          el.style.opacity = (1 - hp * 0.35).toFixed(3)
-        })
-      } else {
-        document.querySelectorAll('[data-hero-depth]').forEach((el) => {
-          el.style.transform = ''
-          el.style.opacity = ''
-        })
+      const hero = document.getElementById('home')
+      const content = hero?.querySelector('.hero-content')
+      if (stage && sticky && hero && content) {
+        const unit = Math.max(1, stage.offsetHeight - sticky.offsetHeight)
+        const p = Math.max(0, Math.min(1, window.scrollY / unit))
+        const sm = (t) => t * t * (3 - 2 * t)
+        const recede = sm(p / 0.78)
+        hero.style.setProperty('--hero-recede', recede.toFixed(4))
+        const edge = unit - window.scrollY - content.offsetTop
+        content.style.setProperty('--hero-edge', `${edge.toFixed(1)}px`)
+      } else if (hero) {
+        hero.style.removeProperty('--hero-recede')
       }
       document.querySelectorAll('[data-timeline]').forEach((col) => {
         const bar = col.querySelector('.timeline-progress')

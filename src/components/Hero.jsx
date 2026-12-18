@@ -120,7 +120,7 @@ export function Hero({ visible }) {
       <div aria-hidden className="hero-toplight pointer-events-none absolute inset-x-0 top-0 z-0 h-[82svh]" />
       {/* Grain halus supaya latar tidak terasa flat */}
       <div aria-hidden className="hero-grain pointer-events-none absolute inset-0 z-[1]" />
-      <div className="flex w-full flex-1 flex-col justify-center px-4 md:px-8">
+      <div className="hero-content flex w-full flex-1 flex-col justify-center px-4 md:px-8">
         <div className="relative mx-auto w-full max-w-[1400px]">
           <h1 className="sr-only">Galxtria — Frontend Developer</h1>
 
@@ -162,7 +162,6 @@ export function Hero({ visible }) {
 
             {/* Particle agent: diperbesar dengan mahkota */}
             <div
-              data-hero-depth="portrait"
               className="order-1 md:order-2 mx-auto md:mx-0 w-[min(92vw,360px)] h-[455px] sm:w-[430px] sm:h-[550px] md:h-[82svh] md:w-[min(64svh,660px)] md:flex md:justify-center md:justify-self-center"
             >
               <div

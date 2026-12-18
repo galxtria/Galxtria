@@ -41,10 +41,12 @@ export function Work() {
     let raf = 0
     const update = () => {
       raf = 0
+      const stage = document.querySelector('.hero-stage')
       const sticky = document.querySelector('.hero-sticky')
-      const unit = sticky?.offsetHeight || window.innerHeight || 1
-      const p = window.scrollY / unit
-      const enter = Math.min(1, Math.max(0, (p - 0.45) / 0.48))
+      const unit = stage && sticky ? Math.max(1, stage.offsetHeight - sticky.offsetHeight) : window.innerHeight || 1
+      const p = Math.min(1, Math.max(0, window.scrollY / unit))
+      const t = Math.min(1, Math.max(0, (p - 0.5) / 0.42))
+      const enter = t * t * (3 - 2 * t)
       el.style.setProperty('--work-enter', enter.toFixed(4))
     }
     const onScroll = () => {
