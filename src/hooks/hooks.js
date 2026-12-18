@@ -99,6 +99,14 @@ export function useScrollFx() {
         const p = (vh * 0.8 - r.top) / (r.height || 1)
         bar.style.transform = `scaleY(${Math.max(0, Math.min(1, p)).toFixed(3)})`
       })
+      // Background: scrub horizontal — header dari kiri, kolom kiri/kanan dari sisi masing-masing.
+      document.querySelectorAll('[data-exp-head], [data-exp-item]').forEach((el) => {
+        const r = el.getBoundingClientRect()
+        const item = el.hasAttribute('data-exp-item')
+        const raw = (vh * (item ? 0.86 : 0.82) - r.top) / Math.max(1, vh * (item ? 0.34 : 0.42))
+        const t = Math.max(0, Math.min(1, raw))
+        el.style.setProperty('--exp-in', (t * t * (3 - 2 * t)).toFixed(4))
+      })
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)

@@ -1109,6 +1109,38 @@ body {
   animation-name: dot-pulse-dark;
 }
 
+/* ── Background: horizontal scrub reveal (beda dari Skills yang vertikal) ── */
+.exp-watermark {
+  opacity: var(--exp-in, 1);
+  transform: translateX(calc((1 - var(--exp-in, 1)) * -34px));
+}
+.exp-head {
+  opacity: calc(0.15 + var(--exp-in, 1) * 0.85);
+  transform: translate3d(calc((1 - var(--exp-in, 1)) * -48px), 0, 0);
+}
+.exp-head h2 {
+  clip-path: inset(0 calc((1 - var(--exp-in, 1)) * 100%) 0 0);
+}
+.exp-meta {
+  opacity: calc(0.2 + var(--exp-in, 1) * 0.8);
+  transform: translate3d(calc((1 - var(--exp-in, 1)) * 36px), 0, 0);
+}
+.exp-desc {
+  opacity: calc(0.15 + var(--exp-in, 1) * 0.85);
+  transform: translate3d(calc((1 - var(--exp-in, 1)) * -28px), 0, 0);
+}
+.exp-item {
+  --exp-dir: -1;
+  opacity: calc(0.15 + var(--exp-in, 1) * 0.85);
+  transform: translate3d(calc((1 - var(--exp-in, 1)) * var(--exp-dir) * 46px), 0, 0);
+  will-change: transform, opacity;
+}
+.exp-item-right { --exp-dir: 1; }
+.exp-dot {
+  transform: scale(calc(0.55 + var(--exp-in, 1) * 0.45));
+  opacity: calc(0.4 + var(--exp-in, 1) * 0.6);
+}
+
 /* ── Work editorial: panah judul + fill kata pertama, tanpa garis sweep ── */
 .work-title-first {
   transition: color 0.45s ease, -webkit-text-stroke-color 0.45s ease;
