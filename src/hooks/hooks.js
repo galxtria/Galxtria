@@ -51,6 +51,26 @@ export function useScrollFx() {
       raf = 0
       const vh = window.innerHeight
       const mobile = window.innerWidth < 768
+      const pageHeight = Math.max(1, document.documentElement.scrollHeight - vh)
+      document.documentElement.style.setProperty('--page-progress', (window.scrollY / pageHeight).toFixed(4))
+      document.querySelectorAll('main > section').forEach((section) => {
+        const r = section.getBoundingClientRect()
+        const center = r.top + r.height / 2
+        const progress = Math.max(-1, Math.min(1, (vh / 2 - center) / (vh / 2 + r.height / 2)))
+        section.style.setProperty('--scene-progress', progress.toFixed(4))
+        section.classList.toggle('scene-active', Math.abs(progress) < .72)
+      })
+      const hero = document.getElementById('home')
+      if (hero) {
+        const hr = hero.getBoundingClientRect()
+        const hp = Math.max(0, Math.min(1, -hr.top / Math.max(1, hr.height)))
+        hero.style.setProperty('--hero-camera', hp.toFixed(4))
+      }
+      document.querySelectorAll('[data-project-index]').forEach((project) => {
+        const r = project.getBoundingClientRect()
+        const p = Math.max(-1, Math.min(1, (vh * .54 - (r.top + r.height / 2)) / (vh * .62 + r.height / 2)))
+        project.style.setProperty('--project-progress', p.toFixed(4))
+      })
       document.querySelectorAll('.watermark').forEach((el) => {
         if (mobile) {
           if (el.style.translate) el.style.translate = ''
@@ -76,9 +96,9 @@ export function useScrollFx() {
         const off = (r.top + r.height / 2 - vh / 2) / vh
         el.style.translate = `0 ${(-off * 28).toFixed(1)}px`
       })
-      const hero = document.getElementById('home')
-      if (hero && !mobile) {
-        const hr = hero.getBoundingClientRect()
+      const heroDepth = document.getElementById('home')
+      if (heroDepth && !mobile) {
+        const hr = heroDepth.getBoundingClientRect()
         const hp = Math.max(0, Math.min(1, -hr.top / (hr.height || 1)))
         document.querySelectorAll('[data-hero-depth]').forEach((el) => {
           const factor = el.getAttribute('data-hero-depth') === 'title' ? 30 : 12

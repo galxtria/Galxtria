@@ -4,9 +4,7 @@ import { useLang } from '../LanguageContext.jsx'
 import { SOCIALS } from '../data/portfolio.js'
 import { SocialPill } from './Social.jsx'
 import { CvPreviewModal } from './CvModal.jsx'
-import { Magnetic } from './primitives.jsx'
 import { ParticleAgent } from './ParticleAgent.jsx'
-import { HeroWordParticles } from './HeroWordParticles.jsx'
 
 export function HeroAgent({
   onActiveChange,
@@ -64,140 +62,92 @@ export function HeroAgent({
 
 // ── Hero: particle agent di tengah, info kiri-bawah + sosmed kanan-bawah ──
 
+
+function PixelPortrait() {
+  const canvasRef = useRef(null)
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const image = new Image()
+    image.src = '/portrait-cutout.png'
+    const draw = () => {
+      const rect = canvas.getBoundingClientRect()
+      const scale = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.max(1, Math.floor(rect.width * scale))
+      canvas.height = Math.max(1, Math.floor(rect.height * scale))
+      const ctx = canvas.getContext('2d')
+      ctx.imageSmoothingEnabled = false
+      const pixelSize = Math.max(2, Math.round(canvas.width / 400))
+      const lowWidth = Math.ceil(canvas.width / pixelSize)
+      const lowHeight = Math.ceil(canvas.height / pixelSize)
+      const buffer = document.createElement('canvas')
+      buffer.width = lowWidth
+      buffer.height = lowHeight
+      const bctx = buffer.getContext('2d')
+      bctx.imageSmoothingEnabled = true
+      const ratio = Math.min(lowWidth / image.width, lowHeight / image.height)
+      const width = image.width * ratio
+      const height = image.height * ratio
+      bctx.drawImage(image, (lowWidth - width) / 2, lowHeight - height, width, height)
+      const data = bctx.getImageData(0, 0, lowWidth, lowHeight)
+      for (let i = 0; i < data.data.length; i += 4) {
+        const luminance = data.data[i] * .299 + data.data[i + 1] * .587 + data.data[i + 2] * .114
+        const isLight = !document.documentElement.classList.contains('dark')
+        const shirtBoost = isLight && (i / 4 / lowWidth / lowHeight) > 0.56 ? -78 : 0
+        const value = Math.max(12, Math.min(255, Math.round((luminance + shirtBoost) / 24) * 24))
+        data.data[i] = value
+        data.data[i + 1] = value
+        data.data[i + 2] = value
+        data.data[i + 3] = data.data[i + 3] > 10 ? 255 : 0
+      }
+      bctx.putImageData(data, 0, 0)
+      ctx.drawImage(buffer, 0, 0, lowWidth, lowHeight, 0, 0, canvas.width, canvas.height)
+    }
+    image.onload = draw
+    const observer = new ResizeObserver(draw)
+    observer.observe(canvas)
+    return () => observer.disconnect()
+  }, [])
+  return <canvas ref={canvasRef} aria-label="Pixel portrait of Galxtria" role="img" className="hero-pixel-canvas h-full w-full" />
+}
+
 export function Hero({ visible }) {
   const { t } = useLang()
   const [cvOpen, setCvOpen] = useState(false)
-  const [agentActive, setAgentActive] = useState(false)
-  const [nearAgent, setNearAgent] = useState(false)
   const sectionRef = useRef(null)
-
-  // Parallax mouse via CSS variable; trigger partikel ditangani HeroWordParticles
-  // berdasarkan seluruh area kanvas (sampai huruf paling ujung).
   useEffect(() => {
     const section = sectionRef.current
-    if (!section) return
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduced) return
-    let raf = 0
-    let mx = 0
-    let my = 0
-    const apply = () => {
-      raf = 0
-      section.style.setProperty('--hero-mx', mx.toFixed(3))
-      section.style.setProperty('--hero-my', my.toFixed(3))
-    }
-    const onMove = (e) => {
-      if (e.pointerType === 'touch') return
+    if (!section || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const onMove = (event) => {
       const rect = section.getBoundingClientRect()
-      mx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / ((rect.width / 2) || 1)))
-      my = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / ((rect.height / 2) || 1)))
-      if (!raf) raf = requestAnimationFrame(apply)
-    }
-    const onLeave = () => {
-      mx = 0
-      my = 0
-      if (!raf) raf = requestAnimationFrame(apply)
+      section.style.setProperty('--hero-mx', (((event.clientX - rect.left) / rect.width - .5) * 2).toFixed(3))
+      section.style.setProperty('--hero-my', (((event.clientY - rect.top) / rect.height - .5) * 2).toFixed(3))
     }
     section.addEventListener('pointermove', onMove, { passive: true })
-    section.addEventListener('pointerleave', onLeave)
-    return () => {
-      section.removeEventListener('pointermove', onMove)
-      section.removeEventListener('pointerleave', onLeave)
-      if (raf) cancelAnimationFrame(raf)
-    }
+    return () => section.removeEventListener('pointermove', onMove)
   }, [])
-
-  const wordActive = agentActive || nearAgent
-
   return (
-    <section
-      id="home"
-      ref={sectionRef}
-      data-hero-ready={visible ? 'true' : 'false'}
-      className="hero-reveal relative flex min-h-[100svh] flex-col overflow-hidden bg-white dark:bg-[#0b0b0d] pt-24 md:pt-28"
-    >
-      {/* Cahaya lembut dari atas, di belakang figur */}
-      <div aria-hidden className="hero-toplight pointer-events-none absolute inset-x-0 top-0 z-0 h-[82svh]" />
-      {/* Grain halus supaya latar tidak terasa flat */}
-      <div aria-hidden className="hero-grain pointer-events-none absolute inset-0 z-[1]" />
-      <div className="flex w-full flex-1 flex-col justify-center px-4 md:px-8">
-        <div className="relative mx-auto w-full max-w-[1400px]">
-          <h1 className="sr-only">Galxtria — Frontend Developer</h1>
-
-          {/* Tulisan partikel GALXTRIA di belakang figur, muncul saat hover */}
-          <HeroWordParticles active={wordActive} onHoverChange={setNearAgent} />
-
-          {/* Baris: info kiri — particle agent tengah — sosmed kanan */}
-          <div className="relative z-10 grid gap-8 md:grid-cols-[1fr_auto_1fr] md:gap-4 items-end">
-            <div
-              className="hero-side order-2 md:order-1 text-center md:text-left md:pb-20"
-              style={{ transitionDelay: visible ? '120ms' : '0ms' }}
-            >
-              <p className="text-xl font-bold">{t('hero_role')}</p>
-              <p className="mx-auto md:mx-0 mt-1 max-w-[280px] text-[13px] leading-relaxed text-black/55 dark:text-white/55">
-                {t('hero_tagline')}
-              </p>
-              <p className="mx-auto md:mx-0 mt-3 flex max-w-[280px] items-center justify-center md:justify-start gap-1.5 text-[12px] font-medium text-black/55 dark:text-white/55">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-                Denpasar, Bali, Indonesia
-              </p>
-              <Magnetic>
-                <button
-                  onClick={() => setCvOpen(true)}
-                  className="btn-shine mt-4 inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[12px] font-semibold text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-black dark:hover:bg-zinc-200"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                  {t('hero_cv')}
-                </button>
-              </Magnetic>
-              {cvOpen && createPortal(<CvPreviewModal onClose={() => setCvOpen(false)} />, document.body)}
-            </div>
-
-            {/* Particle agent: diperbesar dengan mahkota */}
-            <div
-              data-hero-depth="portrait"
-              className="order-1 md:order-2 mx-auto md:mx-0 w-[min(92vw,360px)] h-[455px] sm:w-[430px] sm:h-[550px] md:h-[82svh] md:w-[min(64svh,660px)] md:flex md:justify-center md:justify-self-center"
-            >
-              <div
-                data-visible={visible ? 'true' : 'false'}
-                className="hero-portrait-enter h-full w-full"
-              >
-                <div className="hero-mouse-parallax relative h-full w-full">
-                  <HeroAgent
-                    onActiveChange={setAgentActive}
-                    proximity={nearAgent}
-                    arrivalStart={visible}
-                    splashArrival
-                    wideCanvas
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div
-              className="hero-side order-3 flex md:justify-end justify-center md:pb-20"
-              style={{ transitionDelay: visible ? '220ms' : '0ms' }}
-            >
-              <div className="flex md:flex-col flex-wrap justify-center gap-2.5">
-                {SOCIALS.map((s) => (
-                  <SocialPill
-                    key={s.label}
-                    s={s}
-                    className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-5 py-2 text-[13px] font-medium text-black/70 shadow-sm hover:border-black hover:text-black transition-colors dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:border-white dark:hover:text-white"
-                  />
-                ))}
-              </div>
-            </div>
+    <section id="home" ref={sectionRef} data-hero-ready={visible ? 'true' : 'false'} className="hero-reference relative min-h-[100svh] overflow-hidden bg-[#f2f2f0] text-[#111] dark:bg-[#101014] dark:text-white">
+      <div aria-hidden className="hero-reference-grid absolute inset-0" />
+      <div aria-hidden className="hero-scene-word hero-scene-word-top">GALXTRIA</div>
+      <div aria-hidden className="hero-scene-word hero-scene-word-bottom">DIGITAL MAKER</div>
+      <div aria-hidden className="hero-scene-axis hero-scene-axis-left"><span>SCROLL TO EXPLORE</span><i /></div>
+      <div aria-hidden className="hero-scene-axis hero-scene-axis-right"><span>01 — 05</span><i /></div>
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1500px] flex-col px-5 pb-5 pt-5 md:px-10">
+        <div className="h-12" />
+        <div className="relative flex flex-1 items-center justify-center">
+          <div className="hero-reference-portrait absolute inset-x-0 bottom-0 mx-auto h-[78svh] w-[min(96vw,850px)] md:h-[88svh] md:w-[min(62vw,900px)]">
+            <PixelPortrait />
+            <div aria-hidden className="hero-reference-scan" />
+          </div>
+          <div className="hero-reference-meta relative z-10 flex w-full items-center justify-between gap-8 self-center pt-[28svh] md:pt-[18svh]">
+            <div className="max-w-[235px] text-[11px] uppercase leading-[1.45] tracking-[.12em] text-black/75 dark:text-white/80 md:text-[13px]"><strong className="block text-base tracking-[.02em] text-black dark:text-white md:text-xl">Galxtria</strong><span>// Portfolio</span><span className="block">©2026</span></div>
+            <div className="max-w-[245px] text-right text-[11px] uppercase leading-[1.5] tracking-[.11em] text-black/75 dark:text-white/80 md:text-[13px]">Independent creative coder building thoughtful digital products for ambitious teams and brands.</div>
           </div>
         </div>
+        <footer className="flex items-end justify-between text-[10px] uppercase tracking-[.18em] text-black/65 dark:text-white/65"><span>{t('hero_role')}<br /><span className="text-black/40 dark:text-white/40">{t('hero_tagline')}</span></span><div className="flex items-center gap-2"><button onClick={() => setCvOpen(true)} className="rounded-full border border-black/35 px-4 py-2 text-black transition hover:bg-black hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white dark:hover:text-black">{t('hero_cv')}</button>{SOCIALS.slice(0, 2).map((social) => <SocialPill key={social.label} s={social} className="hidden rounded-full border border-black/20 px-3 py-2 text-black/70 dark:border-white/20 dark:text-white/70 md:inline-flex" />)}</div><span>Scroll ↓</span></footer>
       </div>
+      {cvOpen && createPortal(<CvPreviewModal onClose={() => setCvOpen(false)} />, document.body)}
     </section>
   )
 }

@@ -1,11 +1,142 @@
-// Data portfolio — dipindah dari App.jsx (refactor tahap 1).
-// Satu sumber kebenaran untuk projects, education, experience, socials, skills.
-// Menambah 1 project/post baru = 1 commit hijau, tanpa menyentuh UI.
+// Single source of truth for Galxtria portfolio projects, experience, education, socials, and skills.
 
 export const PROJECTS = [
   {
+    slug: 'tamiang-keyboard',
+    title: 'Tamiang 3D - Balinese Script Mechanical Keyboard',
+    short: 'Tamiang 3D',
+    tagline: 'Interactive Three.js GLB product showcase for a 76-key UV Direct Balinese script keyboard',
+    info: 'WebGL · 3D UI',
+    desc: {
+      en: 'Interactive 3D mechanical keyboard configurator featuring 76 Balinese script UV Direct keycaps, live key press physics, and multiple edition themes.',
+      id: 'Konfigurator keyboard mekanikal 3D interaktif dengan 76 keycap aksara Bali UV Direct, simulasi tekan tombol, dan beragam tema edisi.',
+    },
+    fullDesc: {
+      en: 'Tamiang 3D is an interactive Three.js product experience presenting the Tamiang Signature wireless mechanical keyboard with 76 UV Direct Balinese script keycaps. Built with procedural 3D GLB rendering, edition theme switching, real-time key actuation feedback, camera zoom controls, and an adaptive 2D slider fallback.',
+      id: 'Tamiang 3D adalah pengalaman produk Three.js interaktif yang menampilkan keyboard mekanikal nirkabel Tamiang Signature beraksara Bali UV Direct (76 tombol). Dibangun dengan rendering 3D GLB, pergantian tema edisi, simulasi tekan tombol real-time, kontrol zoom kamera, serta slider 2D adaptif.',
+    },
+    tech: ['Three.js', 'WebGL', 'Tailwind CSS', 'JavaScript', 'GLB 3D'],
+    highlights: {
+      en: [
+        'Real-time Three.js 3D keyboard stage with interactive camera zoom and key press simulation',
+        'Multi-edition theme engine including Tamiang Signature, Budaya Go, Gothic Ink, and Temple Waves',
+        '285.4 × 120.3 × 23 mm compact 76-key Balinese script layout with responsive 2D fallback',
+      ],
+      id: [
+        'Panggung 3D Three.js real-time dengan zoom kamera interaktif dan simulasi tekan tombol',
+        'Mesin tema multi-edisi termasuk Tamiang Signature, Budaya Go, Gothic Ink, dan Temple Waves',
+        'Tata letak ringkas 76 tombol aksara Bali dengan fallback 2D yang responsif',
+      ],
+    },
+    challenge: {
+      en: 'Delivering crisp UV-mapped Balinese script legends on 3D geometry while preserving smooth responsiveness across desktop and mobile viewports.',
+      id: 'Menampilkan legenda aksara Bali yang tajam pada geometri 3D sambil menjaga performa tetap ringan di desktop maupun mobile.',
+    },
+    learning: {
+      en: 'Three.js material lighting, custom GLB scene controls, and interactive product storytelling.',
+      id: 'Pencahayaan material Three.js, kontrol adegan GLB, dan penceritaan produk interaktif.',
+    },
+    tags: { en: ['WebGL', '3D UI'], id: ['WebGL', '3D UI'] },
+    category: { en: 'Frontend Build', id: 'Proyek Frontend' },
+    role: 'Frontend Developer',
+    demo: '/demos/tamiang.html',
+    year: '2026',
+    shot: '/shots/tamiang.webp',
+    frame: 'browser',
+  },
+  {
+    slug: 'nusa-archive',
+    title: 'NusaArchive - Interactive 3D Cultural Archive',
+    short: 'NusaArchive',
+    tagline: 'Interactive 3D Nusantara artifact platform ("Warisan Nusantara, ruang digital.")',
+    info: 'WebGL · 3D Archive',
+    desc: {
+      en: 'Digital 3D cultural heritage museum featuring digitized Nusantara artifacts like Topeng Raja Naga with drag-to-rotate, zoom, and ID/EN curation.',
+      id: 'Museum arsip budaya Nusantara 3D interaktif dengan artefak digital seperti Topeng Raja Naga, lengkap dengan putar 3D, zoom, dan kurasi ID/EN.',
+    },
+    fullDesc: {
+      en: 'NusaArchive is an interactive 3D cultural heritage platform designed to preserve and showcase Indonesian artifacts in digital 3D space. Visitors can inspect scanned models like Topeng Raja Naga with drag-to-rotate and scroll-to-zoom controls, switch between Indonesian and English, and browse curated artifact histories.',
+      id: 'NusaArchive adalah platform arsip budaya Nusantara 3D interaktif untuk melestarikan artefak Indonesia dalam ruang digital. Pengunjung dapat memutar dan memperbesar model 3D hasil pemindaian seperti Topeng Raja Naga, mengganti bahasa ID/EN, serta menjelajahi asal-usul artefak.',
+    },
+    tech: ['React', 'Three.js', 'WebGL', 'Tailwind CSS'],
+    highlights: {
+      en: [
+        'Interactive 3D artifact viewer stage with spotlight presentation and drag/zoom controls',
+        'Curated heritage catalog highlighting regional provenance (Topeng Raja Naga & temples)',
+        'Bilingual ID/EN interface with dark spotlight gallery presentation',
+      ],
+      id: [
+        'Panggung penampil artefak 3D interaktif dengan pencahayaan sorot serta kontrol putar/zoom',
+        'Katalog warisan budaya terkurasi lengkap dengan asal-usul dan cerita artefak',
+        'Antarmuka dwibahasa ID/EN dengan nuansa galeri gelap bergaya kuratorial',
+      ],
+    },
+    challenge: {
+      en: 'Balancing museum-grade 3D artifact spotlight lighting with fast responsive interactions and legible curatorial copy.',
+      id: 'Menyeimbangkan pencahayaan sorot model 3D bergaya museum dengan interaksi responsif dan tipografi kuratorial yang terbaca jelas.',
+    },
+    learning: {
+      en: 'Interactive 3D stage lighting, spatial inspection ergonomics, and cultural catalog storytelling.',
+      id: 'Pencahayaan panggung 3D interaktif, ergonomi inspeksi spasial, dan penceritaan katalog budaya.',
+    },
+    github: 'https://github.com/galxtria/NusaArchive',
+    role: 'Frontend Developer',
+    year: '2026',
+    shot: '/shots/nusaarchive.jpg',
+    liveCover: 'nusaarchive',
+    frame: 'browser',
+  },
+  {
+    slug: 'campuscare',
+    title: 'CampusCare - Campus Facility Reporting & SLA System',
+    short: 'CampusCare',
+    tagline: 'React 19 + jsQR camera scanner and Gemini assistant UI for campus facility triage',
+    info: 'Frontend · AI UI',
+    desc: {
+      en: 'Campus facility ticketing web app with live jsQR room scanning, Gemini AI chat interface, and real-time SLA status dashboards.',
+      id: 'Aplikasi web pelaporan fasilitas kampus dengan pemindai QR ruangan jsQR, antarmuka chat AI Gemini, dan dasbor status SLA.',
+    },
+    fullDesc: {
+      en: 'CampusCare pairs a React 19 + Tailwind CSS frontend—featuring instant jsQR camera scanning, an integrated Gemini AI chat assistant, Admin & Room dashboards, and PDF report exports—with a structured Laravel 12 SLA escalation backend.',
+      id: 'CampusCare menghadirkan frontend React 19 + Tailwind CSS lengkap dengan pemindai kamera jsQR, asisten chat AI Gemini, dasbor Admin & Ruangan, dan ekspor laporan PDF di atas backend Laravel 12.',
+    },
+    tech: ['React', 'Tailwind', 'jsQR', 'Laravel', 'SQLite'],
+    highlights: {
+      en: [
+        'Instant camera QR room lookup with jsQR for rapid issue reporting',
+        'Integrated AI chat assistant alongside Admin & Room status dashboards',
+        'PDF export flows and automated SLA priority indicators',
+      ],
+      id: [
+        'Pemindaian QR ruangan langsung dengan jsQR untuk pelaporan cepat',
+        'Asisten chat AI terintegrasi bersama dasbor status Admin dan Ruangan',
+        'Alur ekspor PDF dan indikator prioritas SLA otomatis',
+      ],
+    },
+    challenge: {
+      en: 'Designing a frictionless mobile-first QR scanner and multi-role dashboard hierarchy without visual overload.',
+      id: 'Merancang pemindai QR mobile-first yang cepat dan dasbor multi-peran tanpa kepadatan visual.',
+    },
+    learning: {
+      en: 'Camera-driven QR UI states, AI assistant streaming UX, and client-side PDF workflows.',
+      id: 'State UI kamera QR, UX asisten AI, dan alur ekspor PDF di sisi klien.',
+    },
+    runLocal: 'git clone https://github.com/galxtria/CampusCare.git',
+    tags: { en: ['Frontend', 'Campus'], id: ['Frontend', 'Kampus'] },
+    category: { en: 'Real Project', id: 'Proyek Nyata' },
+    role: 'Frontend Developer',
+    github: 'https://github.com/galxtria/CampusCare',
+    year: '2026',
+    shot: '/shots/campuscare-cover.jpg',
+    liveCover: 'campuscare',
+    frame: 'browser',
+  },
+  {
+    slug: 'moneytrackerv2',
     title: 'MoneyTrackerV2 - Smart Budget Planner',
     short: 'MoneyTrackerV2',
+    tagline: 'Offline-first budgeting with daily safe-spend clarity',
+    info: 'Web App',
     desc: {
       en: 'Smart budget planner with daily safe-spend limits and automatic insights.',
       id: 'Perencana anggaran cerdas dengan batas belanja harian dan wawasan otomatis.',
@@ -40,7 +171,7 @@ export const PROJECTS = [
       'Dexie.js': 'https://dexie.org',
       Recharts: 'https://recharts.org',
     },
-    tags: { en: ['Mobile App', 'Personal'], id: ['Aplikasi Mobile', 'Personal'] },
+    tags: { en: ['Web App', 'Personal'], id: ['Aplikasi Web', 'Personal'] },
     category: { en: 'Real Project', id: 'Proyek Nyata' },
     role: 'Frontend Developer',
     github: 'https://github.com/galxtria/MoneyTrackerV2.git',
@@ -48,39 +179,41 @@ export const PROJECTS = [
     year: '2026',
     shot: '/shots/moneytrackerv2_new.png',
     frame: 'phone',
-    tint: 'from-[#dbe7ff] to-[#aec6f5]',
   },
   {
+    slug: 'kosthub-web',
     title: 'KostHub Web - Property Platform',
     short: 'KostHub Web',
+    tagline: 'Interactive React property discovery, Leaflet maps, and booking interface',
+    info: 'Frontend · Maps',
     desc: {
-      en: 'Full-stack boarding house web app with admin and user dashboards for property and order management.',
-      id: 'Aplikasi web kos full-stack dengan dasbor admin dan pengguna untuk mengelola properti serta pesanan.',
+      en: 'Boarding house web platform featuring interactive Leaflet maps, Zustand state management, and admin/user booking interfaces.',
+      id: 'Platform web kos dengan peta interaktif Leaflet, manajemen state Zustand, dan antarmuka pemesanan admin maupun pengguna.',
     },
     fullDesc: {
-      en: 'KostHub Web is a full-stack monorepo web app: Laravel 12 REST API with Sanctum auth and SQLite storage, plus a React and Vite frontend with React Router, Zustand, Tailwind, Leaflet maps, and QR code support. Includes an admin dashboard for properties and orders, and a user portal for property discovery and bookings.',
-      id: 'KostHub Web adalah aplikasi web full-stack monorepo: REST API Laravel 12 dengan autentikasi Sanctum dan penyimpanan SQLite, serta frontend React dan Vite dengan React Router, Zustand, Tailwind, peta Leaflet, dan dukungan kode QR. Dilengkapi dasbor admin untuk properti dan pesanan, serta portal pengguna untuk pencarian properti dan pemesanan.',
+      en: 'KostHub Web centers on a fast React and Vite frontend powered by React Router, Zustand, Tailwind CSS, Leaflet maps, and QR code flows, paired cleanly with a Laravel 12 API. Includes a property management dashboard and a responsive user discovery portal.',
+      id: 'KostHub Web berfokus pada frontend React dan Vite cepat berbasis React Router, Zustand, Tailwind CSS, peta Leaflet, dan alur QR yang terhubung rapi ke API Laravel 12.',
     },
-    tech: ['Laravel', 'React', 'Tailwind', 'SQLite', 'Zustand', 'Leaflet'],
+    tech: ['React', 'Tailwind', 'Zustand', 'Leaflet', 'Laravel'],
     highlights: {
       en: [
-        'Laravel 12 REST API with Sanctum auth and SQLite storage',
-        'React + Router + Zustand client with Leaflet maps and QR support',
-        'Admin dashboard for properties/orders and user booking portal',
+        'Interactive Leaflet map discovery paired with reactive Zustand state',
+        'Admin dashboard for listings and orders plus QR-ready booking UI',
+        'Structured REST integration with Laravel 12 & Sanctum auth',
       ],
       id: [
-        'REST API Laravel 12 dengan auth Sanctum dan penyimpanan SQLite',
-        'Klien React + Router + Zustand dengan peta Leaflet dan QR',
-        'Dasbor admin properti/pesanan dan portal pemesanan pengguna',
+        'Eksplorasi peta interaktif Leaflet dengan state reaktif Zustand',
+        'Dasbor admin properti dan pesanan serta UI pemesanan berbasis QR',
+        'Integrasi REST terstruktur dengan Laravel 12 dan Sanctum auth',
       ],
     },
     challenge: {
-      en: 'Keeping Laravel API contracts in sync with the React client across auth, bookings, and QR flows.',
-      id: 'Menjaga kontrak API Laravel tetap sinkron dengan klien React untuk auth, pemesanan, dan alur QR.',
+      en: 'Keeping map filters, booking drawer states, and multi-role routes responsive across viewports.',
+      id: 'Menjaga filter peta, state pemesanan, dan rute multi-peran tetap responsif di berbagai layar.',
     },
     learning: {
-      en: 'Full-stack monorepo auth, SQLite seeding, and map-based UX.',
-      id: 'Auth full-stack monorepo, seeding SQLite, dan UX berbasis peta.',
+      en: 'Map-first UI ergonomics, modular Zustand stores, and API client state sync.',
+      id: 'Ergonomi UI berbasis peta, store Zustand modular, dan sinkronisasi state klien API.',
     },
     runLocal: 'git clone https://github.com/galxtria/KostHub_Web.git; composer install; npm i; npm run dev',
     stackLinks: {
@@ -88,21 +221,20 @@ export const PROJECTS = [
       Leaflet: 'https://leafletjs.com',
       Zustand: 'https://zustand.docs.pmnd.rs',
     },
-    tags: { en: ['Web App', 'KostHub'], id: ['Web App', 'KostHub'] },
-    category: { en: 'Exploration', id: 'Eksplorasi' },
-    role: 'Full-Stack Developer',
+    tags: { en: ['Frontend', 'KostHub'], id: ['Frontend', 'KostHub'] },
+    category: { en: 'Real Project', id: 'Proyek Nyata' },
+    role: 'Frontend Developer',
     github: 'https://github.com/galxtria/KostHub_Web.git',
     year: '2026',
     shot: '/shots/kosthub-web.jpg',
     frame: 'browser',
   },
-  // NOTE: Kartu "KostHub App" disembunyikan sementara — link
-  // https://github.com/galxtria/KostHub mengembalikan 404 dan stack-nya
-  // (Java/Android/Firebase) tidak terverifikasi. Tampilkan lagi setelah
-  // repo dipublikasikan / link diperbaiki.
   {
+    slug: 'my-music',
     title: 'My Music - Automated Music Player',
     short: 'My Music',
+    tagline: 'Automated music library indexing and seamless playback',
+    info: 'Web App',
     desc: {
       en: 'Automated music player with intelligent playlist organization and seamless audio playback.',
       id: 'Pemutar musik otomatis dengan pengelolaan playlist cerdas dan pemutaran yang mulus.',
@@ -136,9 +268,9 @@ export const PROJECTS = [
     stackLinks: {
       Laravel: 'https://laravel.com',
     },
-    tags: { en: ['Web App', 'Kumpin Studio'], id: ['Web App', 'Kumpin Studio'] },
+    tags: { en: ['Web App', 'Audio'], id: ['Web App', 'Audio'] },
     category: { en: 'Real Project', id: 'Proyek Nyata' },
-    role: 'Full-Stack Developer',
+    role: 'Frontend Developer',
     github: 'https://github.com/galxtria/MyMusic.git',
     year: '2025',
     shot: '/shots/mymusic.jpg',
@@ -203,54 +335,51 @@ export const SOCIALS = [
   { label: 'Email', href: 'mailto:utamapradita5@gmail.com' },
 ]
 
-// ── Skills: ringkasan stack yang dipakai di repo GitHub ──
-// core = senjata utama (dot solid + border tegas + hitungan bukti proyek)
-// Tanpa core = familiar (dot hollow). icon = slug skillicons.dev (null = dot saja).
 export const SKILLS = [
   {
-    group: { en: 'Frontend', id: 'Frontend' },
+    group: { en: 'Frontend Core', id: 'Inti Frontend' },
     items: [
       { name: 'React', icon: 'react', core: true },
       { name: 'TypeScript', icon: 'ts', core: true },
-      { name: 'JavaScript', icon: 'js', core: false },
+      { name: 'Three.js', icon: 'three', core: true },
       { name: 'Tailwind CSS', icon: 'tailwind', core: true },
+      { name: 'Vite', icon: 'vite', core: true },
+      { name: 'Zustand', icon: null, core: true },
+      { name: 'JavaScript', icon: 'js', core: false },
       { name: 'Bootstrap', icon: 'bootstrap', core: false },
       { name: 'Sass', icon: 'sass', core: false },
     ],
   },
   {
-    group: { en: 'Backend & Data', id: 'Backend & Data' },
+    group: { en: 'UI Libraries & Data', id: 'Pustaka UI & Data' },
     items: [
-      { name: 'Laravel', icon: 'laravel', core: true },
-      { name: 'PHP', icon: 'php', core: true },
-      { name: 'REST API', icon: null, core: false },
-      { name: 'Sanctum Auth', icon: null, core: false },
-      { name: 'SQLite', icon: 'sqlite', core: true },
+      { name: 'Lenis', icon: null, core: false },
+      { name: 'Recharts', icon: null, core: true },
+      { name: 'Leaflet', icon: null, core: false },
+      { name: 'Dexie.js', icon: null, core: false },
       { name: 'IndexedDB', icon: null, core: false },
+      { name: 'PWA', icon: null, core: false },
     ],
   },
   {
-    group: { en: 'Tools & Platform', id: 'Tools & Platform' },
+    group: { en: 'Supporting Ecosystem', id: 'Ekosistem Pendukung' },
     subs: [
       {
-        label: { en: 'Platform', id: 'Platform' },
+        label: { en: 'API Integration', id: 'Integrasi API' },
         items: [
-          { name: 'Vite', icon: 'vite', core: true },
-          { name: 'Git & GitHub', icon: 'git', core: true },
-          { name: 'Vercel', icon: 'vercel', core: true },
-          { name: 'Figma', icon: 'figma', core: false },
-          { name: 'VS Code', icon: 'vscode', core: false },
+          { name: 'Laravel', icon: 'laravel', core: false },
+          { name: 'REST API', icon: null, core: false },
+          { name: 'Sanctum Auth', icon: null, core: false },
+          { name: 'SQLite', icon: 'sqlite', core: false },
         ],
       },
       {
-        label: { en: 'Libraries & Workflow', id: 'Pustaka & Alur Kerja' },
+        label: { en: 'Design & Tooling', id: 'Desain & Perkakas' },
         items: [
-          { name: 'PWA', icon: null, core: false },
-          { name: 'Recharts', icon: null, core: true },
-          { name: 'Leaflet', icon: null, core: false },
-          { name: 'Zustand', icon: null, core: false },
-          { name: 'npm', icon: 'npm', core: false },
-          { name: 'Chrome DevTools', icon: null, core: false },
+          { name: 'Git & GitHub', icon: 'git', core: false },
+          { name: 'Vercel', icon: 'vercel', core: false },
+          { name: 'Figma', icon: 'figma', core: false },
+          { name: 'VS Code', icon: 'vscode', core: false },
         ],
       },
     ],
