@@ -1,23 +1,166 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import gsap from 'gsap'
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 const smoothstep01 = (v) => v * v * (3 - 2 * v)
 
+const HERO_WORDMARK = 'GALXTRIA'.split('')
+
 export function HeroPortalSection({ onEnterWork }) {
   const wrapRef = useRef(null)
   const cardRef = useRef(null)
+  const sheenRef = useRef(null)
   const loupeRef = useRef(null)
+  const cueRef = useRef(null)
+  const asideRef = useRef(null)
   const capsuleRef = useRef(null)
   const capsuleTextRef = useRef(null)
   const darkBackingRef = useRef(null)
   const centerStageRef = useRef(null)
   const backdropRef = useRef(null)
   const wordmarkRef = useRef(null)
+  const charSlotRefs = useRef([])
+  const charInnerRefs = useRef([])
+
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current
+    if (!wrap) return undefined
+
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const preloading = document.body.dataset.preloading === 'true'
+      const delay = preloading ? 2.05 : 0.08
+      const ctx = gsap.context(() => {
+        gsap.from('.g-portrait-card', {
+          opacity: 0,
+          duration: 0.9,
+          delay,
+          ease: 'power2.out',
+          clearProps: 'opacity',
+        })
+        gsap.from('.g-portrait-img', {
+          scale: 1.08,
+          duration: 1.15,
+          delay,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        })
+        gsap.from('.g-hero-cue, .g-hero-aside-meta', {
+          y: 16,
+          opacity: 0,
+          duration: 0.8,
+          delay: delay + 0.12,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        })
+        gsap.from('.g-hero-char-slot', {
+          yPercent: 112,
+          opacity: 0,
+          duration: 0.92,
+          delay: delay + 0.04,
+          stagger: { each: 0.042, from: 'center' },
+          ease: 'power4.out',
+          clearProps: 'transform,opacity',
+        })
+      }, wrap)
+      return () => ctx.revert()
+    })
+
+    return () => mm.revert()
+  }, [])
+
+  // Interactive proximity acoustic wave & metallic sheen across GALXTRIA letters
+  useEffect(() => {
+    const wordmark = wordmarkRef.current
+    if (!wordmark) return undefined
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+
+    let targetX = -9999
+    let targetActive = 0
+    let smoothActive = 0
+    let raf = 0
+
+    const animateChars = () => {
+      smoothActive += (targetActive - smoothActive) * 0.14
+      const chars = charInnerRefs.current
+
+      chars.forEach((el) => {
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        const cx = r.left + r.width * 0.5
+        const dist = Math.abs(targetX - cx)
+        const influence = targetX < -1000 ? 0 : Math.exp(-(dist * dist) / (155 * 155)) * smoothActive
+        const liftY = -influence * 18
+        const stretchY = 1 + influence * 0.1
+        const stretchX = 1 + influence * 0.03
+        el.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)})`
+        el.style.setProperty('--glow', influence.toFixed(3))
+      })
+
+      if (Math.abs(targetActive - smoothActive) > 0.008 || targetActive > 0.01) {
+        raf = requestAnimationFrame(animateChars)
+      } else {
+        chars.forEach((el) => {
+          if (!el) return
+          el.style.transform = ''
+          el.style.setProperty('--glow', '0')
+        })
+        raf = 0
+      }
+    }
+
+    const onMove = (e) => {
+      targetX = e.clientX
+      targetActive = 1
+      const r = wordmark.getBoundingClientRect()
+      const pct = (((e.clientX - r.left) / Math.max(r.width, 1)) * 100).toFixed(1)
+      wordmark.style.setProperty('--wx', `${pct}%`)
+      if (!raf) raf = requestAnimationFrame(animateChars)
+    }
+
+    const onLeave = () => {
+      targetActive = 0
+      if (!raf) raf = requestAnimationFrame(animateChars)
+    }
+
+    wordmark.addEventListener('pointermove', onMove, { passive: true })
+    wordmark.addEventListener('pointerleave', onLeave)
+    return () => {
+      wordmark.removeEventListener('pointermove', onMove)
+      wordmark.removeEventListener('pointerleave', onLeave)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
 
   useEffect(() => {
     const wrap = wrapRef.current
     const backdrop = backdropRef.current
+    const cue = cueRef.current
+    const aside = asideRef.current
     if (!wrap || !backdrop) return undefined
+
+    let raf = 0
+    let targetX = 0
+    let targetY = 0
+    let curX = 0
+    let curY = 0
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.1
+      curY += (targetY - curY) * 0.1
+      if (cue) {
+        cue.style.transform = `translate3d(${(-curX * 8).toFixed(1)}px, ${(-curY * 5).toFixed(1)}px, 0)`
+      }
+      if (aside) {
+        aside.style.transform = `translate3d(${(curX * 8).toFixed(1)}px, ${(-curY * 5).toFixed(1)}px, 0)`
+      }
+      if (Math.abs(targetX - curX) > 0.01 || Math.abs(targetY - curY) > 0.01) {
+        raf = requestAnimationFrame(tick)
+      } else {
+        raf = 0
+      }
+    }
 
     const onStagePointer = (e) => {
       const r = wrap.getBoundingClientRect()
@@ -25,9 +168,16 @@ export function HeroPortalSection({ onEnterWork }) {
       const py = (e.clientY / Math.max(window.innerHeight, 1)) * 100
       backdrop.style.setProperty('--hx', `${px.toFixed(1)}%`)
       backdrop.style.setProperty('--hy', `${py.toFixed(1)}%`)
+      targetX = (px / 100) * 2 - 1
+      targetY = (py / 100) * 2 - 1
+      if (!raf) raf = requestAnimationFrame(tick)
     }
+
     wrap.addEventListener('pointermove', onStagePointer, { passive: true })
-    return () => wrap.removeEventListener('pointermove', onStagePointer)
+    return () => {
+      wrap.removeEventListener('pointermove', onStagePointer)
+      cancelAnimationFrame(raf)
+    }
   }, [])
 
   useEffect(() => {
@@ -64,6 +214,11 @@ export function HeroPortalSection({ onEnterWork }) {
       loupe.style.setProperty('--lx', `${px.toFixed(1)}%`)
       loupe.style.setProperty('--ly', `${py.toFixed(1)}%`)
       loupe.style.setProperty('--loupe-r', '78px')
+      if (sheenRef.current) {
+        sheenRef.current.style.setProperty('--sx', `${px.toFixed(1)}%`)
+        sheenRef.current.style.setProperty('--sy', `${py.toFixed(1)}%`)
+        sheenRef.current.style.opacity = '1'
+      }
       active = true
       if (!raf) raf = requestAnimationFrame(animateCard)
     }
@@ -73,6 +228,9 @@ export function HeroPortalSection({ onEnterWork }) {
       targetTiltX = 0
       targetTiltY = 0
       loupe.style.setProperty('--loupe-r', '0px')
+      if (sheenRef.current) {
+        sheenRef.current.style.opacity = '0'
+      }
       if (!raf) raf = requestAnimationFrame(animateCard)
     }
 
@@ -119,13 +277,21 @@ export function HeroPortalSection({ onEnterWork }) {
         backdrop.style.opacity = String(1 - stageFade)
       }
 
-      // 2) Giant GALXTRIA wordmark glides slightly upward and widens around the portal mouth (0:07.25 - 0:07.75 in reel)
+      // 2) Giant GALXTRIA wordmark parts cleanly left/right around rising WORK portal mouth (0:07.25 - 0:07.75 in reel)
       if (wordmark) {
         const wUp = smoothstep01(clamp01(p / 0.55))
         const wFade = smoothstep01(clamp01((p - 0.58) / 0.2))
-        const wScale = 1 + wUp * 0.14
+        const wScale = 1 + wUp * 0.1
         wordmark.style.opacity = String(1 - wFade)
         wordmark.style.transform = `translate3d(0, ${(-wUp * vh * 0.18).toFixed(1)}px, 0) scale(${wScale.toFixed(4)})`
+
+        const partMax = Math.min(vw * 0.055, 84)
+        charSlotRefs.current.forEach((slot, idx) => {
+          if (!slot) return
+          const offsetUnit = idx < 4 ? idx - 4 : idx - 3
+          const spreadX = offsetUnit * wUp * partMax * 0.36
+          slot.style.transform = `translate3d(${spreadX.toFixed(1)}px, 0, 0)`
+        })
       }
 
       // 3) Capsule glides up to viewport center first (0..0.28), then zooms radially to fill screen (0.22..0.86)
@@ -184,22 +350,17 @@ export function HeroPortalSection({ onEnterWork }) {
         <div ref={backdropRef} className="g-hero-backdrop-optics" aria-hidden="true">
           <div className="g-hero-halo" />
           <div className="g-hero-datum-line" />
-          <svg viewBox="0 0 600 600" className="g-hero-orbital-svg">
-            <circle cx="300" cy="300" r="245" stroke="rgba(17, 18, 20, 0.06)" strokeWidth="1" fill="none" />
-            <circle cx="300" cy="300" r="196" stroke="rgba(17, 18, 20, 0.045)" strokeWidth="1" strokeDasharray="3 7" fill="none" />
-            <line x1="300" y1="44" x2="300" y2="62" stroke="rgba(17, 18, 20, 0.16)" strokeWidth="1" />
-            <line x1="300" y1="538" x2="300" y2="556" stroke="rgba(17, 18, 20, 0.16)" strokeWidth="1" />
-          </svg>
-          <span className="g-hero-cross g-hero-cross-tl">+</span>
-          <span className="g-hero-cross g-hero-cross-tr">+</span>
-          <span className="g-hero-cross g-hero-cross-bl">+</span>
-          <span className="g-hero-cross g-hero-cross-br">+</span>
+          <span className="g-hero-corner g-hero-corner-tl" />
+          <span className="g-hero-corner g-hero-corner-tr" />
+          <span className="g-hero-corner g-hero-corner-bl" />
+          <span className="g-hero-corner g-hero-corner-br" />
         </div>
 
         <div ref={centerStageRef} className="g-hero-center-stage">
-          <p className="g-hero-cue">
-            Move over portrait to inspect blueprint mesh · Scroll to enter portal
-          </p>
+          <div ref={cueRef} className="g-hero-cue">
+            <span>Scroll to explore</span>
+            <span className="g-hero-scroll-stem" aria-hidden="true" />
+          </div>
 
           <div
             ref={cardRef}
@@ -207,41 +368,53 @@ export function HeroPortalSection({ onEnterWork }) {
             data-cursor="loupe"
             aria-label="Interactive monochrome portrait silhouette of Galxtria"
           >
-            <div className="g-portrait-studio-bg" aria-hidden="true" />
-            <img
-              src="/portrait-cutout.png"
-              alt="Galxtria studio monochrome portrait"
-              className="g-portrait-img"
-              draggable={false}
-            />
-            <div ref={loupeRef} className="g-portrait-loupe-layer" aria-hidden="true">
+            <div className="g-portrait-matte">
+              <div className="g-portrait-studio-bg" aria-hidden="true" />
               <img
                 src="/portrait-cutout.png"
-                alt=""
-                className="g-portrait-loupe-blueprint"
+                alt="Galxtria studio monochrome portrait"
+                className="g-portrait-img"
                 draggable={false}
               />
-              <svg viewBox="0 0 200 200" className="g-portrait-reticle-svg">
-                <circle cx="100" cy="100" r="88" stroke="rgba(244,245,246,0.22)" strokeWidth="0.75" fill="none" />
-                <circle cx="100" cy="100" r="46" stroke="rgba(244,245,246,0.16)" strokeWidth="0.75" strokeDasharray="3 4" fill="none" />
-              </svg>
-            </div>
-            <div className="g-portrait-corner" aria-hidden="true">
-              <span>08.65S / 115.21E</span>
-              <span>BLP · 01</span>
+              <div ref={sheenRef} className="g-portrait-sheen" aria-hidden="true" />
+              <div ref={loupeRef} className="g-portrait-loupe-layer" aria-hidden="true">
+                <img
+                  src="/portrait-cutout.png"
+                  alt=""
+                  className="g-portrait-loupe-blueprint"
+                  draggable={false}
+                />
+              </div>
             </div>
           </div>
 
-          <div className="g-hero-aside-meta">
+          <div ref={asideRef} className="g-hero-aside-meta">
             <span className="g-hero-aside-strong">Frontend Developer</span>
-            <span>React · TypeScript · WebGL</span>
-            <span>Interactive UI &amp; Motion</span>
+            <span>Interactive UI &amp; WebGL</span>
           </div>
         </div>
 
         <div className="g-hero-bottom">
-          <h1 ref={wordmarkRef} className="g-hero-wordmark">
-            Galxtria
+          <h1 ref={wordmarkRef} className="g-hero-wordmark" aria-label="Galxtria">
+            {HERO_WORDMARK.map((ch, idx) => (
+              <span
+                key={`${ch}-${idx}`}
+                ref={(el) => {
+                  charSlotRefs.current[idx] = el
+                }}
+                className="g-hero-char-slot"
+                aria-hidden="true"
+              >
+                <span
+                  ref={(el) => {
+                    charInnerRefs.current[idx] = el
+                  }}
+                  className="g-hero-char"
+                >
+                  {ch}
+                </span>
+              </span>
+            ))}
           </h1>
 
           <div className="g-portal-dock">

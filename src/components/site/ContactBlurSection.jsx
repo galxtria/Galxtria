@@ -14,6 +14,14 @@ export function ContactBlurSection() {
   const panelRef = useRef(null)
   const [copied, setCopied] = useState(false)
 
+  const onPanelPointerMove = (e) => {
+    const panel = panelRef.current
+    if (!panel) return
+    const r = panel.getBoundingClientRect()
+    panel.style.setProperty('--cx', `${(e.clientX - r.left).toFixed(0)}px`)
+    panel.style.setProperty('--cy', `${(e.clientY - r.top).toFixed(0)}px`)
+  }
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText('utamapradita5@gmail.com')
@@ -130,7 +138,12 @@ export function ContactBlurSection() {
         </div>
 
         <div ref={veilRef} className="g-contact-blur-veil" style={{ opacity: 0 }}>
-          <div ref={panelRef} className="g-contact-panel">
+          <div ref={panelRef} className="g-contact-panel" onPointerMove={onPanelPointerMove}>
+            <div className="g-contact-panel-glow" aria-hidden="true" />
+            <div className="g-contact-panel-top">
+              <span className="g-contact-tag">Direct Inquiry</span>
+              <span className="g-contact-tag">GMT+8 · Remote Ready</span>
+            </div>
             <h2 className="g-contact-heading">Get in touch</h2>
 
             <div className="g-contact-grid">

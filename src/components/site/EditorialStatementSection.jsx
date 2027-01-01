@@ -1,4 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 const smoothstep01 = (v) => v * v * (3 - 2 * v)
@@ -28,10 +32,65 @@ const TOKENS = [
   { type: 'text', value: 'experiences.' },
 ]
 
+const PILLARS = [
+  {
+    id: 'local-first',
+    tag: 'LOCAL-FIRST',
+    title: 'Local-First Interfaces',
+    copy: 'Architecting React and TypeScript applications that run instantaneously without waiting on a server—using IndexedDB, Zustand, and deterministic UI state.',
+    metric: '< 1ms state',
+    stack: 'React 19 · Dexie.js · Zustand',
+  },
+  {
+    id: 'systems',
+    tag: 'DESIGN TOKENS',
+    title: 'Component Systems',
+    copy: 'Structuring modular React UI architecture, interactive maps with Leaflet, camera QR workflows, and responsive Tailwind CSS design tokens.',
+    metric: 'Modular UI',
+    stack: 'TypeScript · Tailwind · Leaflet',
+  },
+  {
+    id: 'webgl',
+    tag: 'GPU MOTION',
+    title: 'WebGL & Kinetic Motion',
+    copy: 'Pairing Three.js shaders, Lenis inertia, and editorial typography so every scroll transition and hover gesture feels tactile and responsive.',
+    metric: '60fps WebGL',
+    stack: 'Three.js · GLSL · Lenis',
+  },
+]
+
 export function EditorialStatementSection({ projects, onNavigate }) {
   const sectionRef = useRef(null)
   const tokenRefs = useRef([])
   const colsRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current
+    if (!section) return undefined
+
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.from('.g-proof-card', {
+          y: 28,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.g-statement-columns',
+            start: 'top 84%',
+            toggleActions: 'play none none reverse',
+          },
+        })
+      }, section)
+
+      return () => ctx.revert()
+    })
+
+    return () => mm.revert()
+  }, [])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -46,7 +105,6 @@ export function EditorialStatementSection({ projects, onNavigate }) {
       const rect = section.getBoundingClientRect()
       const vh = Math.max(window.innerHeight, 1)
 
-      // Progressive scroll cursor sweeps across words: each word illuminates & pops ("scroll-hover") as the sweep passes it
       const sweep = clamp01((vh * 0.86 - rect.top) / (vh * 0.68 + rect.height * 0.36))
       const cursorPos = sweep * (count - 1)
 
@@ -75,9 +133,8 @@ export function EditorialStatementSection({ projects, onNavigate }) {
       }
 
       if (cols) {
-        const colP = smoothstep01(clamp01((vh * 0.82 - rect.top) / (vh * 0.55)))
-        cols.style.opacity = String(0.16 + 0.84 * colP)
-        cols.style.transform = `translate3d(0, ${((1 - colP) * 28).toFixed(1)}px, 0)`
+        const colP = smoothstep01(clamp01((vh * 0.84 - rect.top) / (vh * 0.5)))
+        cols.style.opacity = String(0.25 + 0.75 * colP)
       }
     }
 
@@ -95,14 +152,28 @@ export function EditorialStatementSection({ projects, onNavigate }) {
     }
   }, [])
 
+  const onCardPointerMove = (e) => {
+    const card = e.currentTarget
+    const r = card.getBoundingClientRect()
+    const x = e.clientX - r.left
+    const y = e.clientY - r.top
+    const nx = (x / Math.max(r.width, 1) - 0.5) * 2
+    const ny = (y / Math.max(r.height, 1) - 0.5) * 2
+    card.style.setProperty('--mx', `${x.toFixed(0)}px`)
+    card.style.setProperty('--my', `${y.toFixed(0)}px`)
+    card.style.setProperty('--rx', `${(-ny * 3.5).toFixed(2)}deg`)
+    card.style.setProperty('--ry', `${(nx * 4).toFixed(2)}deg`)
+  }
+
+  const onCardPointerLeave = (e) => {
+    const card = e.currentTarget
+    card.style.setProperty('--rx', '0deg')
+    card.style.setProperty('--ry', '0deg')
+  }
+
   return (
     <section ref={sectionRef} className="g-statement-section">
       <div className="g-statement-inner">
-        <div className="g-statement-top-meta">
-          <span>02 · Frontend Discipline</span>
-          <span>React · WebGL · UI Motion</span>
-        </div>
-
         <h2
           className="g-statement-headline"
           aria-label="I design and engineer tactile frontend products from offline-first React apps to interactive 3D scenes and kinetic UI experiences."
@@ -123,6 +194,9 @@ export function EditorialStatementSection({ projects, onNavigate }) {
                     data-cursor="open"
                   >
                     <img src={tok.shot} alt={tok.label} loading="lazy" decoding="async" />
+                    <span className="g-inline-pill-tip" aria-hidden="true">
+                      {proj?.short || tok.label} ↗
+                    </span>
                   </button>{' '}
                 </span>
               )
@@ -142,24 +216,26 @@ export function EditorialStatementSection({ projects, onNavigate }) {
         </h2>
 
         <div ref={colsRef} className="g-statement-columns">
-          <div className="g-proof-col">
-            <p className="g-proof-title">01 · Local-First Interfaces</p>
-            <p className="g-proof-copy">
-              Architecting React and TypeScript applications that run instantaneously without waiting on a server—using IndexedDB, Zustand, and deterministic UI state.
-            </p>
-          </div>
-          <div className="g-proof-col">
-            <p className="g-proof-title">02 · Component Systems</p>
-            <p className="g-proof-copy">
-              Structuring modular React UI architecture, interactive maps with Leaflet, camera QR workflows, and responsive Tailwind CSS design tokens.
-            </p>
-          </div>
-          <div className="g-proof-col">
-            <p className="g-proof-title">03 · WebGL &amp; Kinetic Motion</p>
-            <p className="g-proof-copy">
-              Pairing Three.js shaders, Lenis inertia, and editorial typography so every scroll transition and hover gesture feels tactile and responsive.
-            </p>
-          </div>
+          {PILLARS.map((item) => (
+            <div
+              key={item.id}
+              className="g-proof-col g-proof-card"
+              onPointerMove={onCardPointerMove}
+              onPointerLeave={onCardPointerLeave}
+            >
+              <div className="g-proof-spotlight" aria-hidden="true" />
+              <div className="g-proof-head">
+                <span className="g-proof-tag">{item.tag}</span>
+                <span className="g-proof-badge">{item.metric}</span>
+              </div>
+              <p className="g-proof-title">{item.title}</p>
+              <p className="g-proof-copy">{item.copy}</p>
+              <div className="g-proof-foot">
+                <span className="g-proof-stack">{item.stack}</span>
+                <span className="g-proof-bar" aria-hidden="true" />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

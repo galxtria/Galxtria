@@ -1,11 +1,163 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PROJECTS, SOCIALS } from '../../data/portfolio.js'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const WORDMARK_LETTERS = 'GALXTRIA'.split('')
 
+function formatWitaTime() {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Makassar',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date())
+  } catch {
+    return ''
+  }
+}
+
 export function ContactsFooter({ onNavigate, onScrollTo }) {
+  const footerRef = useRef(null)
+  const wordmarkRef = useRef(null)
+  const charRefs = useRef([])
   const [hoveredWork, setHoveredWork] = useState(null)
-  const [hoveredChar, setHoveredChar] = useState(-1)
+  const [localTime, setLocalTime] = useState(formatWitaTime)
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setLocalTime(formatWitaTime())
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  useLayoutEffect(() => {
+    const footer = footerRef.current
+    if (!footer) return undefined
+
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.from('.g-footer-top > div', {
+          y: 28,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.g-footer-top',
+            start: 'top 86%',
+            toggleActions: 'play none none reverse',
+          },
+        })
+
+        gsap.fromTo(
+          '.g-footer-wordmark',
+          { yPercent: 44, opacity: 0.2 },
+          {
+            yPercent: 12,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: footer,
+              start: 'top 75%',
+              end: 'bottom bottom',
+              scrub: 0.5,
+            },
+          }
+        )
+      }, footer)
+
+      return () => ctx.revert()
+    })
+
+    return () => mm.revert()
+  }, [])
+
+  useEffect(() => {
+    const wordmark = wordmarkRef.current
+    if (!wordmark) return undefined
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    let pointerActive = false
+    let targetX = -9999
+    let targetY = -9999
+    let currentX = -9999
+    let currentY = -9999
+    let raf = 0
+
+    const applyWave = () => {
+      raf = 0
+      if (pointerActive) {
+        currentX += (targetX - currentX) * 0.2
+        currentY += (targetY - currentY) * 0.2
+      }
+
+      let keepRunning = false
+      for (let i = 0; i < WORDMARK_LETTERS.length; i += 1) {
+        const el = charRefs.current[i]
+        if (!el) continue
+        if (!pointerActive || reducedMotion) {
+          el.style.transform = ''
+          el.style.setProperty('--fglow', '0')
+          continue
+        }
+
+        const r = el.getBoundingClientRect()
+        const cx = r.left + r.width * 0.5
+        const cy = r.top + r.height * 0.5
+        const dx = currentX - cx
+        const dy = currentY - cy
+        const dist = Math.hypot(dx, dy)
+        const radius = Math.max(240, window.innerWidth * 0.2)
+        const prox = Math.max(0, Math.min(1, 1 - dist / radius))
+        const ease = prox * prox * (3 - 2 * prox)
+        const liftY = -20 * ease
+        const scale = 1 + 0.08 * ease
+        el.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`
+        el.style.setProperty('--fglow', ease.toFixed(3))
+        if (Math.abs(targetX - currentX) > 0.6 || Math.abs(targetY - currentY) > 0.6) {
+          keepRunning = true
+        }
+      }
+
+      if (keepRunning && pointerActive && !reducedMotion) {
+        raf = requestAnimationFrame(applyWave)
+      }
+    }
+
+    const onMove = (e) => {
+      if (reducedMotion) return
+      const rect = wordmark.getBoundingClientRect()
+      const near = e.clientY >= rect.top - 100 && e.clientY <= rect.bottom + 40
+      pointerActive = near
+      targetX = e.clientX
+      targetY = e.clientY
+      if (currentX < -9000) {
+        currentX = targetX
+        currentY = targetY
+      }
+      if (!raf) raf = requestAnimationFrame(applyWave)
+    }
+
+    const onLeave = () => {
+      pointerActive = false
+      if (!raf) raf = requestAnimationFrame(applyWave)
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerleave', onLeave)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerleave', onLeave)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
 
   const scrollOrGo = (hash) => {
     if (onScrollTo) {
@@ -16,7 +168,7 @@ export function ContactsFooter({ onNavigate, onScrollTo }) {
   }
 
   return (
-    <footer className="g-footer">
+    <footer ref={footerRef} className="g-footer">
       <div className="g-footer-top">
         <div>
           <p className="g-footer-lead">
@@ -49,7 +201,13 @@ export function ContactsFooter({ onNavigate, onScrollTo }) {
             </li>
             <li>
               <button type="button" onClick={() => scrollOrGo('#capabilities')}>
-                <span>Capabilities &amp; Experience</span>
+                <span>Capabilities</span>
+                <span className="g-footer-link-arrow" aria-hidden="true">↗</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => scrollOrGo('#journey')}>
+                <span>Experience &amp; Study</span>
                 <span className="g-footer-link-arrow" aria-hidden="true">↗</span>
               </button>
             </li>
@@ -116,28 +274,23 @@ export function ContactsFooter({ onNavigate, onScrollTo }) {
 
       <div className="g-footer-legal">
         <span>© {new Date().getFullYear()} Galxtria</span>
-        <span>Frontend Developer</span>
+        <span className="g-footer-clock">
+          {localTime ? `WITA · ${localTime}` : 'Frontend Developer'}
+        </span>
       </div>
 
-      <div className="g-footer-wordmark" aria-hidden="true">
-        {WORDMARK_LETTERS.map((ch, idx) => {
-          const dist = hoveredChar < 0 ? 99 : Math.abs(hoveredChar - idx)
-          const lift = dist === 0 ? -18 : dist === 1 ? -9 : dist === 2 ? -3 : 0
-          const scaleY = dist === 0 ? 1.12 : dist === 1 ? 1.05 : 1
-          return (
-            <span
-              key={`${ch}-${idx}`}
-              className="g-footer-char"
-              onMouseEnter={() => setHoveredChar(idx)}
-              onMouseLeave={() => setHoveredChar(-1)}
-              style={{
-                transform: `translate3d(0, ${lift}px, 0) scaleY(${scaleY})`,
-              }}
-            >
-              {ch}
-            </span>
-          )
-        })}
+      <div ref={wordmarkRef} className="g-footer-wordmark" aria-hidden="true">
+        {WORDMARK_LETTERS.map((ch, idx) => (
+          <span
+            key={`${ch}-${idx}`}
+            ref={(el) => {
+              charRefs.current[idx] = el
+            }}
+            className="g-footer-char"
+          >
+            {ch}
+          </span>
+        ))}
       </div>
     </footer>
   )

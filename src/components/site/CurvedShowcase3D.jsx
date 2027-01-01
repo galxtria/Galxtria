@@ -95,7 +95,6 @@ export function CurvedShowcase3D({ projects, onNavigate }) {
   const wrapRef = useRef(null)
   const canvasHostRef = useRef(null)
   const curtainRef = useRef(null)
-  const hudRef = useRef(null)
   const dotsRef = useRef(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const activeIndexRef = useRef(0)
@@ -120,7 +119,6 @@ export function CurvedShowcase3D({ projects, onNavigate }) {
     const wrap = wrapRef.current
     const host = canvasHostRef.current
     const curtain = curtainRef.current
-    const hud = hudRef.current
     const dots = dotsRef.current
     if (!wrap || !host || !projects.length) return undefined
 
@@ -273,7 +271,32 @@ export function CurvedShowcase3D({ projects, onNavigate }) {
       window.addEventListener('pointermove', onPointerMove, { passive: true })
       host.addEventListener('click', onCanvasClick)
 
-      let slideSmooth = -0.52
+      const computeSlideState = () => {
+        const wrapRect = wrap.getBoundingClientRect()
+        const vh = Math.max(window.innerHeight, 1)
+        const travel = Math.max(wrapRect.height - vh, 1)
+        const rawP = clamp01(-wrapRect.top / travel)
+
+        let targetSlide = 0
+        if (rawP < 0.08) {
+          targetSlide = -0.65 * (1 - smoothstep01(rawP / 0.08))
+        } else if (rawP <= 0.85) {
+          const slideNorm = clamp01((rawP - 0.08) / 0.77)
+          targetSlide = slideNorm * Math.max(cards.length - 1, 0)
+        } else {
+          const exitSlide = smoothstep01((rawP - 0.85) / 0.15)
+          targetSlide = Math.max(cards.length - 1, 0) + exitSlide * 1.15
+        }
+        return { rawP, targetSlide }
+      }
+
+      const initial = computeSlideState()
+      let slideSmooth = initial.targetSlide
+      const initNearest = Math.round(clamp01(slideSmooth / Math.max(cards.length - 1, 1)) * (cards.length - 1))
+      if (initNearest !== activeIndexRef.current) {
+        activeIndexRef.current = initNearest
+        setActiveIndex(initNearest)
+      }
       let lastScrollY = window.scrollY
       let velSmooth = 0
       let raf = 0
@@ -290,22 +313,7 @@ export function CurvedShowcase3D({ projects, onNavigate }) {
         const dt = Math.min(Math.max((now - prevMs) / 1000, 0.008), 0.1)
         prevMs = now
         const tSec = (now - startMs) / 1000
-        const wrapRect = wrap.getBoundingClientRect()
-        const vh = Math.max(window.innerHeight, 1)
-        const travel = Math.max(wrapRect.height - vh, 1)
-        const rawP = clamp01(-wrapRect.top / travel)
-
-        // Rise smoothly from lower viewport edge -> glide seamlessly along vertical 3D strip -> exit upward
-        let targetSlide = 0
-        if (rawP < 0.08) {
-          targetSlide = -0.65 * (1 - smoothstep01(rawP / 0.08))
-        } else if (rawP <= 0.85) {
-          const slideNorm = clamp01((rawP - 0.08) / 0.77)
-          targetSlide = slideNorm * Math.max(cards.length - 1, 0)
-        } else {
-          const exitSlide = smoothstep01((rawP - 0.85) / 0.15)
-          targetSlide = Math.max(cards.length - 1, 0) + exitSlide * 1.15
-        }
+        const { rawP, targetSlide } = computeSlideState()
         const slideBlend = 1 - Math.exp(-12 * dt)
         slideSmooth += (targetSlide - slideSmooth) * slideBlend
 
@@ -359,7 +367,6 @@ export function CurvedShowcase3D({ projects, onNavigate }) {
           curtain.style.transform = `translate3d(0, ${((1 - exitP) * 100).toFixed(2)}%, 0)`
         }
         const hudFade = 1 - smoothstep01(clamp01((rawP - 0.82) / 0.12))
-        if (hud) hud.style.opacity = String(hudFade)
         if (dots) dots.style.opacity = String(hudFade)
 
         renderer.render(scene, camera)
@@ -412,22 +419,11 @@ export function CurvedShowcase3D({ projects, onNavigate }) {
     }
   }, [projects, onNavigate])
 
-  const activeProject = projects[activeIndex] || projects[0]
-
   return (
     <section id="work" ref={wrapRef} className="g-curved-wrap g-dark">
       <div className="g-curved-sticky">
         <div ref={canvasHostRef} className="g-curved-canvas-host" data-cursor="view" />
         <div className="g-curved-vignette" aria-hidden="true" />
-
-        <div ref={hudRef} className="g-curved-hud">
-          <div className="g-curved-top-bar">
-            <span>Selected Works · {activeProject?.year || '2026'}</span>
-            <span>
-              {String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-            </span>
-          </div>
-        </div>
 
         <div ref={dotsRef} className="g-curved-dots" aria-label="Project slides">
           {projects.map((p, idx) => (
