@@ -64,7 +64,11 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
       if (window.innerWidth <= 720) {
         track.style.transform = ''
         if (title) title.style.transform = ''
-        if (stage) stage.style.transform = ''
+        if (stage) {
+          stage.style.transform = ''
+          stage.style.opacity = '1'
+          stage.style.visibility = 'visible'
+        }
         if (scrim) scrim.style.opacity = '0'
         running = false
         return
@@ -88,7 +92,11 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
         targetX = 0
         currentX = 0
         track.style.transform = ''
-        if (stage) stage.style.transform = ''
+        if (stage) {
+          stage.style.transform = ''
+          stage.style.opacity = '1'
+          stage.style.visibility = 'visible'
+        }
         if (scrim) scrim.style.opacity = '0'
         return
       }
@@ -119,9 +127,11 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
 
       if (stage) {
         stage.style.transform = `scale(${(1 - exitEase * 0.065).toFixed(4)}) translate3d(0, ${(-exitEase * 24).toFixed(1)}px, 0)`
+        stage.style.opacity = String((1 - exitEase).toFixed(3))
+        stage.style.visibility = exitEase > 0.99 ? 'hidden' : 'visible'
       }
       if (scrim) {
-        scrim.style.opacity = String((exitEase * 0.72).toFixed(3))
+        scrim.style.opacity = String(exitEase.toFixed(3))
       }
 
       if (!running) {

@@ -83,6 +83,7 @@ export default function App() {
       document.documentElement.style.setProperty('--scroll-progress', p.toFixed(4))
 
       const workEl = document.getElementById('work')
+      const capEl = document.getElementById('capabilities')
       const journeyEl = document.getElementById('journey')
       const contactEl = document.getElementById('contact')
       const heroWrap = document.querySelector('.g-hero-portal-wrap')
@@ -100,6 +101,12 @@ export default function App() {
         const maxW = Math.max(wr.height - window.innerHeight, 1)
         const wp = -wr.top / maxW
         if (wr.top <= yProbe && wp < 0.962 && wr.bottom >= yProbe + 120) dark = true
+      }
+      if (capEl) {
+        const cpr = capEl.getBoundingClientRect()
+        const maxCp = Math.max(cpr.height - window.innerHeight, 1)
+        const cpp = -cpr.top / maxCp
+        if (cpp >= 0.78 && cpr.bottom > yProbe) dark = true
       }
       if (journeyEl) {
         const jr = journeyEl.getBoundingClientRect()
