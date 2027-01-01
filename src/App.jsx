@@ -102,12 +102,16 @@ export default function App() {
         const wp = -wr.top / maxW
         if (wr.top <= yProbe && wp < 0.962 && wr.bottom >= yProbe + 120) dark = true
       }
+      let navDiff = false
       if (capEl) {
         const cpr = capEl.getBoundingClientRect()
         const maxCp = Math.max(cpr.height - window.innerHeight, 1)
         const cpp = -cpr.top / maxCp
-        if (cpp >= 0.78 && cpr.bottom > yProbe) dark = true
+        if (cpp >= 0.44 && cpp < 0.72 && cpr.bottom > yProbe) navDiff = true
+        if (cpp >= 0.69 && cpr.bottom > yProbe) dark = true
       }
+      if (navDiff) document.documentElement.dataset.navDiff = 'true'
+      else delete document.documentElement.dataset.navDiff
       if (journeyEl) {
         const jr = journeyEl.getBoundingClientRect()
         if (jr.top <= yProbe && jr.bottom >= yProbe + 60) dark = true

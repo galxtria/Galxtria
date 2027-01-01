@@ -71,7 +71,7 @@ export function EditorialStatementSection({ projects, onNavigate }) {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        gsap.from('.g-proof-card', {
+        gsap.from('.g-proof-col', {
           y: 28,
           opacity: 0,
           duration: 0.72,
@@ -152,25 +152,6 @@ export function EditorialStatementSection({ projects, onNavigate }) {
     }
   }, [])
 
-  const onCardPointerMove = (e) => {
-    const card = e.currentTarget
-    const r = card.getBoundingClientRect()
-    const x = e.clientX - r.left
-    const y = e.clientY - r.top
-    const nx = (x / Math.max(r.width, 1) - 0.5) * 2
-    const ny = (y / Math.max(r.height, 1) - 0.5) * 2
-    card.style.setProperty('--mx', `${x.toFixed(0)}px`)
-    card.style.setProperty('--my', `${y.toFixed(0)}px`)
-    card.style.setProperty('--rx', `${(-ny * 3.5).toFixed(2)}deg`)
-    card.style.setProperty('--ry', `${(nx * 4).toFixed(2)}deg`)
-  }
-
-  const onCardPointerLeave = (e) => {
-    const card = e.currentTarget
-    card.style.setProperty('--rx', '0deg')
-    card.style.setProperty('--ry', '0deg')
-  }
-
   return (
     <section ref={sectionRef} className="g-statement-section">
       <div className="g-statement-inner">
@@ -217,23 +198,14 @@ export function EditorialStatementSection({ projects, onNavigate }) {
 
         <div ref={colsRef} className="g-statement-columns">
           {PILLARS.map((item) => (
-            <div
-              key={item.id}
-              className="g-proof-col g-proof-card"
-              onPointerMove={onCardPointerMove}
-              onPointerLeave={onCardPointerLeave}
-            >
-              <div className="g-proof-spotlight" aria-hidden="true" />
+            <div key={item.id} className="g-proof-col">
               <div className="g-proof-head">
                 <span className="g-proof-tag">{item.tag}</span>
-                <span className="g-proof-badge">{item.metric}</span>
+                <span className="g-proof-metric">{item.metric}</span>
               </div>
               <p className="g-proof-title">{item.title}</p>
               <p className="g-proof-copy">{item.copy}</p>
-              <div className="g-proof-foot">
-                <span className="g-proof-stack">{item.stack}</span>
-                <span className="g-proof-bar" aria-hidden="true" />
-              </div>
+              <span className="g-proof-stack">{item.stack}</span>
             </div>
           ))}
         </div>

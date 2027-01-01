@@ -7,12 +7,25 @@ gsap.registerPlugin(ScrollTrigger)
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 
 const CAP_LABELS = ['Offline-First', 'Design Systems', '3D & Shaders']
+const LOUVER_BLADES = [
+  { idx: 0, dir: -1, delay: 0.22 },
+  { idx: 1, dir: 1, delay: 0.14 },
+  { idx: 2, dir: -1, delay: 0.07 },
+  { idx: 3, dir: 1, delay: 0.0 },
+  { idx: 4, dir: -1, delay: 0.0 },
+  { idx: 5, dir: 1, delay: 0.07 },
+  { idx: 6, dir: -1, delay: 0.14 },
+  { idx: 7, dir: 1, delay: 0.22 },
+]
 
 export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
   const wrapRef = useRef(null)
   const stickyRef = useRef(null)
+  const stoneBgRef = useRef(null)
   const stageRef = useRef(null)
   const scrimRef = useRef(null)
+  const bladeRefs = useRef([])
+  const reticleRef = useRef(null)
   const trackRef = useRef(null)
   const titleRef = useRef(null)
   const progressBarRef = useRef(null)
@@ -49,8 +62,10 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
   useEffect(() => {
     const wrap = wrapRef.current
     const sticky = stickyRef.current
+    const stoneBg = stoneBgRef.current
     const stage = stageRef.current
     const scrim = scrimRef.current
+    const reticle = reticleRef.current
     const track = trackRef.current
     const title = titleRef.current
     if (!wrap || !sticky || !track) return undefined
@@ -61,15 +76,26 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
     let running = false
 
     const tick = () => {
-      if (window.innerWidth <= 720) {
+      if (window.innerWidth <= 900) {
         track.style.transform = ''
         if (title) title.style.transform = ''
+        if (stoneBg) stoneBg.style.visibility = 'visible'
         if (stage) {
           stage.style.transform = ''
+          stage.style.clipPath = ''
+          stage.style.filter = 'none'
           stage.style.opacity = '1'
           stage.style.visibility = 'visible'
         }
-        if (scrim) scrim.style.opacity = '0'
+        if (scrim) {
+          scrim.style.visibility = 'hidden'
+          scrim.style.opacity = '0'
+        }
+        sticky.style.pointerEvents = 'auto'
+        bladeRefs.current.forEach((b) => {
+          if (b) b.style.transform = ''
+        })
+        if (reticle) reticle.style.opacity = '0'
         running = false
         return
       }
@@ -88,16 +114,27 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
     }
 
     const updateTarget = () => {
-      if (window.innerWidth <= 720) {
+      if (window.innerWidth <= 900) {
         targetX = 0
         currentX = 0
         track.style.transform = ''
+        if (stoneBg) stoneBg.style.visibility = 'visible'
         if (stage) {
           stage.style.transform = ''
+          stage.style.clipPath = ''
+          stage.style.filter = 'none'
           stage.style.opacity = '1'
           stage.style.visibility = 'visible'
         }
-        if (scrim) scrim.style.opacity = '0'
+        if (scrim) {
+          scrim.style.visibility = 'hidden'
+          scrim.style.opacity = '0'
+        }
+        sticky.style.pointerEvents = 'auto'
+        bladeRefs.current.forEach((b) => {
+          if (b) b.style.transform = ''
+        })
+        if (reticle) reticle.style.opacity = '0'
         return
       }
       const rect = wrap.getBoundingClientRect()
@@ -105,9 +142,15 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
       const travel = Math.max(rect.height - vh, 1)
       const p = clamp01(-rect.top / travel)
 
-      const slideP = clamp01(p / 0.62)
-      const exitP = clamp01((p - 0.6) / 0.36)
-      const exitEase = exitP * exitP * (3 - 2 * exitP)
+      // 0..0.44: slide Capabilities left
+      // 0.44..0.72: Phase 1 — brutalist louver blades interlock shut over tilted Capabilities
+      // 0.72..0.79: Capabilities clears to hidden while Journey arrives at top:0 behind locked obsidian
+      // 0.79..0.98: Phase 2 — louver vault doors part open alternately to reveal Experience & Study behind!
+      const slideP = clamp01(p / 0.44)
+      const closeP = clamp01((p - 0.44) / 0.28)
+      const closeEase = closeP * closeP * (3 - 2 * closeP)
+      const openP = clamp01((p - 0.79) / 0.19)
+      const openEase = openP * openP * (3 - 2 * openP)
 
       const startPad = Math.min(window.innerWidth * 0.14, 180)
       const maxTranslate = Math.max(track.scrollWidth - sticky.clientWidth + 80 + startPad, 0)
@@ -125,13 +168,61 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
         title.style.transform = `translate3d(${titleShift.toFixed(1)}px, 0, 0) scale(${titleScale.toFixed(4)})`
       }
 
-      if (stage) {
-        stage.style.transform = `scale(${(1 - exitEase * 0.065).toFixed(4)}) translate3d(0, ${(-exitEase * 24).toFixed(1)}px, 0)`
-        stage.style.opacity = String((1 - exitEase).toFixed(3))
-        stage.style.visibility = exitEase > 0.99 ? 'hidden' : 'visible'
+      const stageHidden = closeEase > 0.94
+      if (stoneBg) {
+        stoneBg.style.visibility = stageHidden ? 'hidden' : 'visible'
       }
+      if (stage) {
+        const tilt = closeEase * 14
+        const pushZ = 1 - closeEase * 0.15
+        stage.style.transform = closeEase > 0.002 && !stageHidden
+          ? `perspective(1200px) rotateX(${tilt.toFixed(2)}deg) translate3d(0, ${(-closeEase * 32).toFixed(1)}px, 0) scale(${pushZ.toFixed(4)})`
+          : ''
+        stage.style.clipPath = ''
+        stage.style.filter = 'none'
+        stage.style.opacity = String(Math.max(0, 1 - Math.max(0, closeEase - 0.68) / 0.26).toFixed(3))
+        stage.style.visibility = stageHidden ? 'hidden' : 'visible'
+      }
+
+      const bladesDone = openEase > 0.985
+      sticky.style.pointerEvents = p > 0.72 ? 'none' : 'auto'
       if (scrim) {
-        scrim.style.opacity = String(exitEase.toFixed(3))
+        scrim.style.visibility = closeEase > 0.004 && !bladesDone ? 'visible' : 'hidden'
+        scrim.style.opacity = closeEase > 0.004 && !bladesDone ? '1' : '0'
+        const bladeEdgeAlpha =
+          p < 0.79
+            ? Math.sin(closeEase * Math.PI) * 0.34
+            : Math.sin(openEase * Math.PI) * 0.38
+        scrim.style.setProperty('--blade-edge', bladeEdgeAlpha.toFixed(3))
+      }
+
+      LOUVER_BLADES.forEach((meta, i) => {
+        const el = bladeRefs.current[i]
+        if (!el) return
+        if (p < 0.79) {
+          const localP = clamp01((closeEase - meta.delay) / (1 - meta.delay))
+          const slidePhase = clamp01(localP / 0.48)
+          const slideEase = 1 - Math.pow(1 - slidePhase, 3)
+          const widenPhase = clamp01((localP - 0.34) / 0.62)
+          const widenEase = widenPhase * widenPhase * (3 - 2 * widenPhase)
+          const yPct = (1 - slideEase) * 102 * meta.dir
+          const xScale = 0.16 + widenEase * 0.87
+          el.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0) scaleX(${xScale.toFixed(4)})`
+        } else {
+          const localOpen = clamp01((openEase - (0.22 - meta.delay) * 0.7) / 0.78)
+          const partEase = localOpen * localOpen * (3 - 2 * localOpen)
+          const yPct = partEase * -104 * meta.dir
+          const xScale = 1.03 - partEase * 0.64
+          el.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0) scaleX(${xScale.toFixed(4)})`
+        }
+      })
+
+      if (reticle) {
+        const rAlpha = p < 0.79 ? Math.sin(closeEase * Math.PI) * 0.7 : Math.sin(openEase * Math.PI) * 0.55
+        const rScale = p < 0.79 ? 1.5 - closeEase * 0.92 : 0.58 + openEase * 1.1
+        const rDeg = p < 0.79 ? -45 + closeEase * 135 : 90 + openEase * 90
+        reticle.style.opacity = String(Math.max(0, rAlpha).toFixed(3))
+        reticle.style.transform = `translate(-50%, -50%) scale(${rScale.toFixed(3)}) rotate(${rDeg.toFixed(1)}deg)`
       }
 
       if (!running) {
@@ -171,10 +262,10 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
 
   const jumpToCapability = (idx) => {
     const wrap = wrapRef.current
-    if (!wrap || window.innerWidth <= 720) return
+    if (!wrap || window.innerWidth <= 900) return
     const vh = Math.max(window.innerHeight, 1)
     const travel = Math.max(wrap.offsetHeight - vh, 1)
-    const frac = (idx / 2) * 0.62
+    const frac = (idx / 2) * 0.44
     const targetY = wrap.offsetTop + travel * frac
     if (window.__lenis) {
       window.__lenis.scrollTo(targetY, { duration: 0.75 })
@@ -190,6 +281,7 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
   return (
     <section id="capabilities" ref={wrapRef} className="g-horiz-wrap">
       <div ref={stickyRef} className="g-horiz-sticky">
+        <div ref={stoneBgRef} className="g-horiz-stone-bg" aria-hidden="true" />
         <div ref={stageRef} className="g-horiz-stage">
           <h2 ref={titleRef} className="g-horiz-backdrop-title" aria-hidden="true">
             Capabilities
@@ -217,11 +309,11 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
               </div>
 
               <div className="g-cap-footer">
-                <div className="g-cap-chips">
-                  <span className="g-cap-chip">React 19</span>
-                  <span className="g-cap-chip">TypeScript</span>
-                  <span className="g-cap-chip">Dexie.js</span>
-                  <span className="g-cap-chip">Recharts</span>
+                <div className="g-cap-stack">
+                  <span>React 19</span>
+                  <span>TypeScript</span>
+                  <span>Dexie.js</span>
+                  <span>Recharts</span>
                 </div>
                 {pMoney && (
                   <button
@@ -257,11 +349,11 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
               </div>
 
               <div className="g-cap-footer">
-                <div className="g-cap-chips">
-                  <span className="g-cap-chip">Tailwind CSS</span>
-                  <span className="g-cap-chip">Zustand</span>
-                  <span className="g-cap-chip">Leaflet</span>
-                  <span className="g-cap-chip">React Router</span>
+                <div className="g-cap-stack">
+                  <span>Tailwind CSS</span>
+                  <span>Zustand</span>
+                  <span>Leaflet</span>
+                  <span>React Router</span>
                 </div>
                 {pKost && (
                   <button
@@ -297,11 +389,11 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
               </div>
 
               <div className="g-cap-footer">
-                <div className="g-cap-chips">
-                  <span className="g-cap-chip">Three.js</span>
-                  <span className="g-cap-chip">GLSL</span>
-                  <span className="g-cap-chip">GLB 3D</span>
-                  <span className="g-cap-chip">Lenis</span>
+                <div className="g-cap-stack">
+                  <span>Three.js</span>
+                  <span>GLSL</span>
+                  <span>GLB 3D</span>
+                  <span>Lenis</span>
                 </div>
                 {pTamiang && (
                   <button
@@ -336,7 +428,24 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
             </div>
           </div>
         </div>
-        <div ref={scrimRef} className="g-horiz-exit-scrim" aria-hidden="true" />
+        <div ref={scrimRef} className="g-horiz-exit-scrim" aria-hidden="true">
+          <div className="g-horiz-blades">
+            {LOUVER_BLADES.map((blade, idx) => (
+              <div
+                key={blade.idx}
+                ref={(el) => {
+                  bladeRefs.current[idx] = el
+                }}
+                className="g-horiz-blade"
+              />
+            ))}
+          </div>
+          <div ref={reticleRef} className="g-horiz-reticle">
+            <span className="g-horiz-reticle-ring" />
+            <span className="g-horiz-reticle-axis is-x" />
+            <span className="g-horiz-reticle-axis is-y" />
+          </div>
+        </div>
       </div>
     </section>
   )
