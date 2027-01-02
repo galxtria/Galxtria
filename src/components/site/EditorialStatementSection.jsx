@@ -53,7 +53,7 @@ const PILLARS = [
     id: 'craft',
     tag: 'Craft',
     title: 'Detail-First Execution',
-    copy: 'Proportion, restrained monochrome type, and real-time shaders operate as one unified visual language in production.',
+    copy: 'Proportion, monochrome type, and real-time shaders work as one cohesive visual system.',
     metric: 'Zero Clutter',
     stack: 'Editorial Type / Real-Time Shaders',
   },

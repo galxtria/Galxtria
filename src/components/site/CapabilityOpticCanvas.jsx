@@ -73,7 +73,7 @@ export function CapabilityOpticCanvas() {
       const size = box.getSize(new THREE.Vector3())
       const maxDim = Math.max(size.x, size.y, size.z, 0.01)
       loadedRoot.position.sub(center)
-      const normScale = 1.16 / maxDim
+      const normScale = 1.24 / maxDim
       loadedRoot.scale.setScalar(normScale)
       pivot.add(loadedRoot)
     })

@@ -164,8 +164,8 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
       setActiveSlide((prev) => (prev === nextIdx ? prev : nextIdx))
 
       if (title) {
-        const titleScale = 1 - slideP * 0.06
-        const titleShift = -slideP * 72
+        const titleScale = 1 - slideP * 0.04
+        const titleShift = -slideP * 32
         title.style.transform = `translate3d(${titleShift.toFixed(1)}px, 0, 0) scale(${titleScale.toFixed(4)})`
       }
 
@@ -291,22 +291,30 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
           <div ref={trackRef} className="g-horiz-track">
             <article className="g-cap-card" onPointerMove={onCardPointerMove} onPointerLeave={onCardPointerLeave}>
               <div className="g-cap-spotlight" aria-hidden="true" />
-              <div>
+              <div className="g-cap-top">
                 <div className="g-cap-head">
-                  <span className="g-cap-index">01</span>
-                  <span className="g-cap-index">Persistence</span>
+                  <span className="g-cap-num">01</span>
+                  <span className="g-cap-cat">Persistence</span>
                 </div>
-                <h3 className="g-cap-title">
-                  Offline-First React &amp; TypeScript
-                </h3>
+                <h3 className="g-cap-title">Offline-First React</h3>
                 <p className="g-cap-desc">
-                  Fast local-first interfaces with Dexie.js IndexedDB persistence, data visualization, and installable mobile ergonomics.
+                  Instant local-first apps powered by IndexedDB storage and deterministic state.
                 </p>
               </div>
 
-              <div className="g-cap-metric-row">
-                <span className="g-cap-metric-val">0ms</span>
-                <span className="g-cap-metric-label">Local state latency with IndexedDB &amp; offline PWA caching</span>
+              <div className="g-cap-specimen" aria-hidden="true">
+                <svg viewBox="0 0 280 96" className="g-cap-svg" fill="none">
+                  <g className="g-cap-svg-layer is-back">
+                    <polygon points="140,14 214,31 140,48 66,31" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
+                  </g>
+                  <g className="g-cap-svg-layer is-mid">
+                    <polygon points="140,29 214,46 140,63 66,46" fill="rgba(255,255,255,0.42)" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1" />
+                  </g>
+                  <g className="g-cap-svg-layer is-front">
+                    <polygon points="140,44 214,61 140,78 66,61" fill="rgba(255,255,255,0.78)" stroke="currentColor" strokeOpacity="0.68" strokeWidth="1.05" />
+                    <circle cx="140" cy="61" r="2" fill="currentColor" fillOpacity="0.72" />
+                  </g>
+                </svg>
               </div>
 
               <div className="g-cap-footer">
@@ -314,7 +322,6 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
                   <span>React 19</span>
                   <span>TypeScript</span>
                   <span>Dexie.js</span>
-                  <span>Recharts</span>
                 </div>
                 {pMoney && (
                   <button
@@ -331,22 +338,27 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
 
             <article className="g-cap-card" onPointerMove={onCardPointerMove} onPointerLeave={onCardPointerLeave}>
               <div className="g-cap-spotlight" aria-hidden="true" />
-              <div>
+              <div className="g-cap-top">
                 <div className="g-cap-head">
-                  <span className="g-cap-index">02</span>
-                  <span className="g-cap-index">Interface</span>
+                  <span className="g-cap-num">02</span>
+                  <span className="g-cap-cat">Interface</span>
                 </div>
-                <h3 className="g-cap-title">
-                  Design Systems &amp; Client State
-                </h3>
+                <h3 className="g-cap-title">Design Systems &amp; UI</h3>
                 <p className="g-cap-desc">
-                  Scalable Tailwind tokens, reactive Zustand stores, and interactive Leaflet maps built for modular web apps.
+                  Scalable Tailwind tokens, Zustand stores, and interactive maps for modular apps.
                 </p>
               </div>
 
-              <div className="g-cap-metric-row">
-                <span className="g-cap-metric-val">UI/UX</span>
-                <span className="g-cap-metric-label">Component tokens, camera QR triage &amp; modular routing</span>
+              <div className="g-cap-specimen" aria-hidden="true">
+                <svg viewBox="0 0 280 96" className="g-cap-svg" fill="none">
+                  <line x1="48" y1="48" x2="232" y2="48" stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" />
+                  <line x1="140" y1="12" x2="140" y2="84" stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" />
+                  <g className="g-cap-svg-dial">
+                    <circle cx="140" cy="48" r="28" stroke="currentColor" strokeOpacity="0.58" strokeWidth="1.05" />
+                    <circle cx="140" cy="48" r="15" stroke="currentColor" strokeOpacity="0.22" strokeDasharray="3 3" strokeWidth="1" />
+                    <circle cx="140" cy="48" r="2" fill="currentColor" fillOpacity="0.72" />
+                  </g>
+                </svg>
               </div>
 
               <div className="g-cap-footer">
@@ -354,7 +366,6 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
                   <span>Tailwind CSS</span>
                   <span>Zustand</span>
                   <span>Leaflet</span>
-                  <span>React Router</span>
                 </div>
                 {pKost && (
                   <button
@@ -371,24 +382,19 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
 
             <article className="g-cap-card" onPointerMove={onCardPointerMove} onPointerLeave={onCardPointerLeave}>
               <div className="g-cap-spotlight" aria-hidden="true" />
-              <div>
+              <div className="g-cap-top">
                 <div className="g-cap-head">
-                  <span className="g-cap-index">03</span>
-                  <span className="g-cap-index">WebGL &amp; 3D</span>
+                  <span className="g-cap-num">03</span>
+                  <span className="g-cap-cat">WebGL &amp; 3D</span>
                 </div>
-                <h3 className="g-cap-title">
-                  Three.js Shaders &amp; 3D UI
-                </h3>
+                <h3 className="g-cap-title">Three.js &amp; Shaders</h3>
                 <p className="g-cap-desc">
-                  Scroll-driven GLB showcases, custom GLSL lighting, and Lenis inertia engineered to stay crisp at 60fps.
+                  Interactive GLB product stages, custom lighting, and fluid 60fps Lenis motion.
                 </p>
               </div>
 
-              <CapabilityOpticCanvas />
-
-              <div className="g-cap-metric-row">
-                <span className="g-cap-metric-val">60fps</span>
-                <span className="g-cap-metric-label">Custom fragment shaders, cylinder optics &amp; GPU easing</span>
+              <div className="g-cap-specimen g-cap-specimen-3d" aria-hidden="true">
+                <CapabilityOpticCanvas />
               </div>
 
               <div className="g-cap-footer">
@@ -396,7 +402,6 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
                   <span>Three.js</span>
                   <span>GLSL</span>
                   <span>GLB 3D</span>
-                  <span>Lenis</span>
                 </div>
                 {pTamiang && (
                   <button
