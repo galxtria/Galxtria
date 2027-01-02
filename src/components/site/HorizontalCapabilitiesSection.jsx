@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { CapabilityOpticCanvas } from './CapabilityOpticCanvas.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -382,6 +383,8 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
                   Scroll-driven GLB product showcases, GLSL lighting, and Lenis motion engineered so interactive pages stay crisp at 60fps.
                 </p>
               </div>
+
+              <CapabilityOpticCanvas />
 
               <div className="g-cap-metric-row">
                 <span className="g-cap-metric-val">60fps</span>

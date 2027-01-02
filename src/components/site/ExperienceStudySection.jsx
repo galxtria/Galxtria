@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { EDUCATION, WORK_EXPERIENCE } from '../../data/portfolio.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -269,23 +271,33 @@ export function ExperienceStudySection() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     renderer.setPixelRatio(dpr)
     renderer.setSize(rect.width, rect.height, false)
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.18
     host.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
+    const pmremGenerator = new THREE.PMREMGenerator(renderer)
+    const roomEnv = new RoomEnvironment()
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.04)
+    scene.environment = envRT.texture
+    scene.environmentIntensity = 0.85
+    roomEnv.dispose()
+    pmremGenerator.dispose()
+
     const camera = new THREE.PerspectiveCamera(36, rect.width / rect.height, 0.1, 40)
-    camera.position.set(2.8, 1.9, 5.1)
-    camera.lookAt(0.15, 0, 0)
+    camera.position.set(3.05, 2.05, 5.55)
+    camera.lookAt(0.1, -0.04, 0)
 
     // 3-point architectural museum rig + roving specular focus light
-    const ambient = new THREE.AmbientLight(0xdce2ee, 0.55)
+    const ambient = new THREE.AmbientLight(0xdce2ee, 0.45)
     scene.add(ambient)
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2)
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.3)
     keyLight.position.set(3.2, 5.8, 4.2)
     scene.add(keyLight)
-    const rimLight = new THREE.DirectionalLight(0xc2ccdf, 1.45)
+    const rimLight = new THREE.DirectionalLight(0xc2ccdf, 1.55)
     rimLight.position.set(-4.6, 1.4, -3.2)
     scene.add(rimLight)
-    const sweepLight = new THREE.PointLight(0xffffff, 2.8, 7.5, 1.6)
+    const sweepLight = new THREE.PointLight(0xffffff, 3.0, 8.0, 1.5)
     sweepLight.position.set(2.2, 0.8, 2.6)
     scene.add(sweepLight)
 
@@ -295,23 +307,26 @@ export function ExperienceStudySection() {
     const count = visibleMilestones.length
     const stackStepY = count > 5 ? 0.44 : 0.56
     const totalHeight = Math.max(1.2, (count - 1) * stackStepY + 0.9)
+    const rigBaseY = -((count - 1) * stackStepY) * 0.5 - 0.38
+    const rigHeightScale = Math.max(1, (totalHeight + 0.58) / 2.94)
 
-    // Vertical platinum datum spine running through the back corner
+    // Lightweight immediate placeholder geometry (swapped seamlessly once Sculta GLB rig finishes loading)
+    const placeholderGroup = new THREE.Group()
+    towerGroup.add(placeholderGroup)
+
     const spineGeo = new THREE.CylinderGeometry(0.009, 0.009, totalHeight + 0.72, 16)
     const spineMat = new THREE.MeshBasicMaterial({ color: 0xf4f5f7, transparent: true, opacity: 0.22 })
     const spineMesh = new THREE.Mesh(spineGeo, spineMat)
     spineMesh.position.set(-0.98, 0, -0.98)
-    towerGroup.add(spineMesh)
+    placeholderGroup.add(spineMesh)
 
-    // Illuminated datum collar ring tracking active slab elevation along the spine
     const collarGeo = new THREE.TorusGeometry(0.052, 0.007, 12, 32)
     collarGeo.rotateX(Math.PI / 2)
     const collarMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88 })
     const collarMesh = new THREE.Mesh(collarGeo, collarMat)
     collarMesh.position.set(-0.98, 0, -0.98)
-    towerGroup.add(collarMesh)
+    placeholderGroup.add(collarMesh)
 
-    // Smooth circular architectural ground halo & inner calibration ring
     const baseRingGeo = new THREE.RingGeometry(1.48, 1.495, 72)
     baseRingGeo.rotateX(-Math.PI / 2)
     const baseRingMat = new THREE.MeshBasicMaterial({
@@ -321,14 +336,54 @@ export function ExperienceStudySection() {
       side: THREE.DoubleSide,
     })
     const baseRing = new THREE.Mesh(baseRingGeo, baseRingMat)
-    baseRing.position.set(0, -((count - 1) * stackStepY) * 0.5 - 0.36, 0)
-    towerGroup.add(baseRing)
+    baseRing.position.set(0, rigBaseY + 0.02, 0)
+    placeholderGroup.add(baseRing)
 
     const innerRingGeo = new THREE.RingGeometry(1.12, 1.132, 64)
     innerRingGeo.rotateX(-Math.PI / 2)
     const innerRing = new THREE.Mesh(innerRingGeo, baseRingMat)
     innerRing.position.copy(baseRing.position)
-    towerGroup.add(innerRing)
+    placeholderGroup.add(innerRing)
+
+    // Sculta CAD precision hardware anchors (pedestal + threaded tension column + traveling optical collar)
+    const gltfLoader = new GLTFLoader()
+    const scultaRigGroup = new THREE.Group()
+    scultaRigGroup.position.set(0, rigBaseY, 0)
+    scultaRigGroup.scale.set(1, rigHeightScale, 1)
+    towerGroup.add(scultaRigGroup)
+
+    const collarAnchor = new THREE.Group()
+    collarAnchor.position.set(-0.98, 0, -0.98)
+    towerGroup.add(collarAnchor)
+
+    let loadedRigRoot = null
+    let loadedCollarRoot = null
+
+    gltfLoader.load('/models/strata-datum-rig.glb', (gltf) => {
+      if (disposed) return
+      loadedRigRoot = gltf.scene
+      loadedRigRoot.traverse((child) => {
+        if (child.isMesh && child.material) {
+          child.material.envMapIntensity = 1.25
+        }
+      })
+      scultaRigGroup.add(loadedRigRoot)
+      spineMesh.visible = false
+      baseRing.visible = false
+      innerRing.visible = false
+    })
+
+    gltfLoader.load('/models/strata-collar.glb', (gltf) => {
+      if (disposed) return
+      loadedCollarRoot = gltf.scene
+      loadedCollarRoot.traverse((child) => {
+        if (child.isMesh && child.material) {
+          child.material.envMapIntensity = 1.35
+        }
+      })
+      collarAnchor.add(loadedCollarRoot)
+      collarMesh.visible = false
+    })
 
     // Shared smoked obsidian-quartz slab geometry
     const slabShape = createRoundedRectShape(2.1, 2.1, 0.16)
@@ -415,47 +470,26 @@ export function ExperienceStudySection() {
     const dust = new THREE.Points(dustGeo, dustMat)
     scene.add(dust)
 
-    // Pointer hover parallax + drag-to-orbit + direct slab raycaster click
+    // Subtle bounded hover tilt inside canvas only + direct slab click (locked upright 3/4 view)
     const raycaster = new THREE.Raycaster()
     let pointerX = 0
     let pointerY = 0
-    let dragRotX = 0
-    let dragRotY = 0
-    let dragging = false
-    let dragDistance = 0
-    let prevClientX = 0
-    let prevClientY = 0
-
-    const onPointerDown = (e) => {
-      dragging = true
-      dragDistance = 0
-      prevClientX = e.clientX
-      prevClientY = e.clientY
-    }
 
     const onPointerMove = (e) => {
-      if (dragging) {
-        const dx = e.clientX - prevClientX
-        const dy = e.clientY - prevClientY
-        dragDistance += Math.hypot(dx, dy)
-        dragRotY += dx * 0.0085
-        dragRotX += dy * 0.0055
-        dragRotX = Math.max(-0.42, Math.min(0.42, dragRotX))
-        prevClientX = e.clientX
-        prevClientY = e.clientY
-        return
-      }
       const r = host.getBoundingClientRect()
       if (!r.width || !r.height) return
-      pointerX = ((e.clientX - r.left) / r.width) * 2 - 1
-      pointerY = -(((e.clientY - r.top) / r.height) * 2 - 1)
+      const nx = ((e.clientX - r.left) / r.width) * 2 - 1
+      const ny = -(((e.clientY - r.top) / r.height) * 2 - 1)
+      pointerX = Math.max(-1, Math.min(1, nx))
+      pointerY = Math.max(-1, Math.min(1, ny))
     }
 
-    const onPointerUp = (e) => {
-      const wasClick = dragging && dragDistance < 6
-      dragging = false
-      if (!wasClick) return
+    const onPointerLeave = () => {
+      pointerX = 0
+      pointerY = 0
+    }
 
+    const onCanvasClick = (e) => {
       const r = host.getBoundingClientRect()
       if (!r.width || !r.height) return
       const ndc = new THREE.Vector2(
@@ -477,17 +511,17 @@ export function ExperienceStudySection() {
       if (!r.width || !r.height) return
       camera.aspect = r.width / r.height
       const isNarrow = r.width < 520
-      camera.fov = isNarrow ? 42 : 36
-      camera.position.set(isNarrow ? 2.9 : 2.8, isNarrow ? 2.0 : 1.9, isNarrow ? 5.6 : 5.1)
-      camera.lookAt(0.15, 0, 0)
+      camera.fov = isNarrow ? 43 : 36
+      camera.position.set(isNarrow ? 3.25 : 3.05, isNarrow ? 2.15 : 2.05, isNarrow ? 6.15 : 5.55)
+      camera.lookAt(0.1, -0.04, 0)
       camera.updateProjectionMatrix()
       renderer.setSize(r.width, r.height, false)
     }
     onResize()
 
-    host.addEventListener('pointerdown', onPointerDown)
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-    window.addEventListener('pointerup', onPointerUp)
+    host.addEventListener('click', onCanvasClick)
+    host.addEventListener('pointermove', onPointerMove, { passive: true })
+    host.addEventListener('pointerleave', onPointerLeave)
     window.addEventListener('resize', onResize)
 
     let inView = true
@@ -508,15 +542,11 @@ export function ExperienceStudySection() {
       const blend = 1 - Math.exp(-8 * dt)
       const curIdx = activeIdxRef.current
 
-      if (!dragging) {
-        dragRotX += (0 - dragRotX) * (1 - Math.exp(-2.8 * dt))
-        dragRotY += (0 - dragRotY) * (1 - Math.exp(-2.2 * dt))
-      }
-
       const ep = reducedMotion || window.innerWidth <= 900 ? 1 : entryProgressRef.current
-      const stackSpread = 0.08 + ep * 0.92
-      const targetTowerX = (reducedMotion ? 0 : -pointerY * 0.09) + dragRotX + (1 - ep) * 0.34
-      const targetTowerY = (reducedMotion ? 0 : pointerX * 0.16 + Math.sin(t * 0.32) * 0.05) + dragRotY + (1 - ep) * -0.82
+      const stackSpread = 0.24 + ep * 0.76
+      // Strictly clamped micro-parallax so the sculpture never flips, tilts wildly, or faces away
+      const targetTowerX = reducedMotion ? 0 : -pointerY * 0.035
+      const targetTowerY = reducedMotion ? 0 : pointerX * 0.055 + Math.sin(t * 0.35) * 0.025
       towerGroup.rotation.x += (targetTowerX - towerGroup.rotation.x) * blend
       towerGroup.rotation.y += (targetTowerY - towerGroup.rotation.y) * blend
 
@@ -525,7 +555,9 @@ export function ExperienceStudySection() {
         const lightTargetY = activeSlab.baseY * stackSpread + 0.35
         sweepLight.position.y += (lightTargetY - sweepLight.position.y) * blend
         sweepLight.position.x += (2.1 + pointerX * 0.8 - sweepLight.position.x) * blend
-        collarMesh.position.y += (activeSlab.baseY * stackSpread - collarMesh.position.y) * blend
+        const nextCollarY = collarMesh.position.y + (activeSlab.baseY * stackSpread - collarMesh.position.y) * blend
+        collarMesh.position.y = nextCollarY
+        collarAnchor.position.y = nextCollarY
       }
 
       // Smoothly pull the active strata slab forward, brighten smooth contour & reveal top etching
@@ -582,10 +614,23 @@ export function ExperienceStudySection() {
       disposed = true
       observer.disconnect()
       cancelAnimationFrame(raf)
-      host.removeEventListener('pointerdown', onPointerDown)
-      window.removeEventListener('pointermove', onPointerMove)
-      window.removeEventListener('pointerup', onPointerUp)
+      host.removeEventListener('click', onCanvasClick)
+      host.removeEventListener('pointermove', onPointerMove)
+      host.removeEventListener('pointerleave', onPointerLeave)
       window.removeEventListener('resize', onResize)
+      const disposeTree = (root) => {
+        if (!root) return
+        root.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose()
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose())
+            else obj.material.dispose()
+          }
+        })
+      }
+      disposeTree(loadedRigRoot)
+      disposeTree(loadedCollarRoot)
+      envRT.dispose()
       spineGeo.dispose()
       spineMat.dispose()
       collarGeo.dispose()
