@@ -311,8 +311,8 @@ export const WORK_EXPERIENCE = [
     place: 'PT Teknologi Arcom Mediaksa',
     role: 'Frontend Developer',
     desc: {
-      en: 'Building and maintaining responsive frontend interfaces, collaborating with the team to ship clean and usable web experiences.',
-      id: 'Membangun dan memelihara antarmuka frontend yang responsif, berkolaborasi dengan tim untuk menghadirkan pengalaman web yang bersih dan mudah digunakan.',
+      en: 'Building responsive React interfaces and collaborating with product teams to deliver crisp, accessible web experiences.',
+      id: 'Membangun antarmuka React yang responsif serta berkolaborasi dengan tim produk untuk menghadirkan pengalaman web yang bersih.',
     },
   },
   {

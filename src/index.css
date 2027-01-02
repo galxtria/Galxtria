@@ -117,7 +117,7 @@ button {
 
 .g-cursor-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #111214;
@@ -238,7 +238,7 @@ button {
   bottom: clamp(28px, 5.5vh, 48px);
   transform: translateX(-50%);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.22em;
   color: rgba(244, 245, 247, 0.42);
   white-space: nowrap;
@@ -296,7 +296,7 @@ html[data-nav-diff='true'] .g-topbar {
   display: inline-flex;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -306,7 +306,7 @@ html[data-nav-diff='true'] .g-topbar {
   align-items: center;
   gap: clamp(14px, 2vw, 26px);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -437,7 +437,7 @@ html[data-nav-diff='true'] .g-topbar {
   gap: 12px;
   text-align: left;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -478,7 +478,7 @@ html[data-nav-diff='true'] .g-topbar {
   flex-direction: column;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -650,7 +650,7 @@ html[data-nav-diff='true'] .g-topbar {
   writing-mode: vertical-rl;
   text-orientation: upright;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -751,7 +751,7 @@ html[data-nav-diff='true'] .g-topbar {
   justify-content: space-between;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-light-muted);
@@ -809,7 +809,7 @@ html[data-nav-diff='true'] .g-topbar {
   background: rgba(244, 242, 236, 0.94);
   color: var(--obsidian-bg);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -904,7 +904,7 @@ html[data-nav-diff='true'] .g-topbar {
   border-bottom: 1px solid var(--hairline-dark);
   margin-bottom: clamp(32px, 5vh, 56px);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-dark-muted);
@@ -926,32 +926,14 @@ html[data-nav-diff='true'] .g-topbar {
   display: inline-block;
   margin-right: 0.24em;
   cursor: default;
-  transition: opacity 0.16s linear, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
-}
-
-.g-statement-word::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.04em;
-  height: 2px;
-  background: #111214;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.18s linear, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
 }
 
 .g-statement-word:hover,
 .g-statement-word.is-scroll-hover {
   opacity: 1 !important;
-  transform: translate3d(0, -4px, 0) !important;
+  transform: translate3d(0, -3px, 0) !important;
   color: #09090b;
-}
-
-.g-statement-word:hover::after,
-.g-statement-word.is-scroll-hover::after {
-  transform: scaleX(1);
 }
 
 .g-statement-pill-wrap {
@@ -984,7 +966,7 @@ html[data-nav-diff='true'] .g-topbar {
   background: rgba(14, 15, 20, 0.78);
   color: #f4f5f7;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   white-space: nowrap;
   opacity: 0;
@@ -1070,15 +1052,15 @@ html[data-nav-diff='true'] .g-topbar {
 
 .g-proof-tag {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0.04em;
   color: var(--ink-dark-muted);
 }
 
 .g-proof-metric {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   color: var(--ink-dark);
   opacity: 0.72;
 }
@@ -1238,16 +1220,16 @@ html[data-nav-diff='true'] .g-topbar {
 
 .g-horiz-backdrop-title {
   position: absolute;
-  top: clamp(112px, 18vh, 176px);
+  top: clamp(72px, 9.5vh, 96px);
   left: clamp(20px, 4vw, 56px);
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(64px, 13.5vw, 198px);
-  line-height: 0.84;
-  letter-spacing: -0.055em;
+  font-size: clamp(46px, 8.2vw, 118px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
   text-transform: uppercase;
-  color: rgba(17, 17, 17, 0.92);
+  color: rgba(17, 18, 20, 0.88);
   pointer-events: none;
   z-index: 1;
   transform-origin: left center;
@@ -1260,13 +1242,15 @@ html[data-nav-diff='true'] .g-topbar {
   display: flex;
   align-items: stretch;
   gap: clamp(20px, 2.6vw, 34px);
-  padding: clamp(92px, 13vh, 132px) clamp(20px, 4vw, 56px) 0;
+  padding: clamp(148px, 21vh, 210px) clamp(20px, 4vw, 56px) 0;
   width: max-content;
+  pointer-events: none;
   will-change: transform;
 }
 
 .g-cap-card {
   position: relative;
+  pointer-events: auto;
   overflow: hidden;
   width: clamp(320px, 31vw, 430px);
   min-height: clamp(420px, 56vh, 500px);
@@ -1359,7 +1343,7 @@ html[data-nav-diff='true'] .g-topbar {
 
 .g-cap-metric-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--ink-dark-muted);
 }
@@ -1381,8 +1365,8 @@ html[data-nav-diff='true'] .g-topbar {
 
 .g-cap-index {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   opacity: 0.72;
 }
 
@@ -1432,7 +1416,7 @@ html[data-nav-diff='true'] .g-topbar {
   padding-top: 12px;
   border-top: 1px solid rgba(17, 18, 20, 0.14);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   background: none;
@@ -1493,7 +1477,7 @@ html[data-nav-diff='true'] .g-topbar {
   background: transparent;
   padding: 2px 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--ink-dark-muted);
   opacity: 0.58;
@@ -1531,6 +1515,7 @@ html[data-nav-diff='true'] .g-topbar {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  background: var(--obsidian-bg);
   padding: clamp(64px, 8.2vh, 92px) clamp(20px, 3.6vw, 48px) clamp(28px, 4vh, 44px);
 }
 
@@ -1824,7 +1809,7 @@ html[data-nav-diff='true'] .g-topbar {
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
-  color: rgba(244, 245, 247, 0.82);
+  color: rgba(244, 245, 247, 0.9);
   text-wrap: pretty;
 }
 
@@ -1890,14 +1875,16 @@ html[data-nav-diff='true'] .g-topbar {
 }
 
 .g-contact-frame-bg-blur {
-  filter: contrast(1.08) brightness(0.68) blur(16px);
+  filter: contrast(1.06) brightness(0.84) blur(16px);
   will-change: opacity;
 }
 
 .g-contact-blur-veil {
   position: absolute;
   inset: 0;
-  background: rgba(9, 9, 11, 0.28);
+  background: rgba(9, 9, 11, 0.74);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 3;
   display: grid;
   place-items: center;
@@ -1931,20 +1918,19 @@ html[data-nav-diff='true'] .g-topbar {
 
 .g-contact-tag {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(244, 245, 247, 0.58);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: rgba(244, 245, 247, 0.78);
 }
 
 .g-contact-heading {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(44px, 7.2vw, 96px);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(48px, 7.2vw, 96px);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  color: var(--ink-light);
 }
 
 .g-contact-grid {
@@ -1953,6 +1939,13 @@ html[data-nav-diff='true'] .g-topbar {
   gap: clamp(24px, 3.6vw, 48px);
   padding-top: 24px;
   border-top: 1px solid var(--hairline-light);
+}
+
+.g-contact-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 
 .g-contact-email-btn {
@@ -1966,15 +1959,30 @@ html[data-nav-diff='true'] .g-topbar {
   color: var(--obsidian-bg);
   border: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
 .g-contact-email-btn:hover {
   transform: translateY(-2px);
+}
+
+.g-contact-mail-link {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: rgba(244, 245, 247, 0.88);
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(244, 245, 247, 0.34);
+  transition: color 0.22s ease, border-color 0.22s ease;
+}
+
+.g-contact-mail-link:hover {
+  color: #ffffff;
+  border-bottom-color: rgba(244, 245, 247, 0.72);
 }
 
 .g-contact-links-col {
@@ -2020,7 +2028,7 @@ html[data-nav-diff='true'] .g-topbar {
   justify-content: space-between;
   background: linear-gradient(180deg, #f3f4f7 0%, #edeff2 65%, #e6e8ed 100%);
   color: var(--ink-dark);
-  padding: clamp(76px, 10vh, 112px) clamp(20px, 3.6vw, 48px) 0;
+  padding: clamp(76px, 10vh, 112px) clamp(20px, 3.6vw, 48px) clamp(14px, 2vh, 24px);
   border-top: 1px solid rgba(17, 18, 20, 0.09);
   overflow: hidden;
   z-index: 32;
@@ -2056,7 +2064,7 @@ html[data-nav-diff='true'] .g-topbar {
   background: transparent;
   color: var(--ink-dark);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -2084,7 +2092,7 @@ html[data-nav-diff='true'] .g-topbar {
 .g-footer-col-title {
   margin: 0 0 14px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-dark-muted);
@@ -2097,7 +2105,7 @@ html[data-nav-diff='true'] .g-topbar {
 
 .g-footer-work-year {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-dark-muted);
 }
 
@@ -2128,7 +2136,7 @@ html[data-nav-diff='true'] .g-topbar {
 }
 
 .g-footer-link-arrow {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0;
   transform: translate(-4px, 2px);
   transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2148,18 +2156,18 @@ html[data-nav-diff='true'] .g-topbar {
 .g-footer-legal {
   width: 100%;
   max-width: 1400px;
-  margin: auto auto 14px;
+  margin: auto auto 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-dark-muted);
 }
 
 .g-footer-clock {
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--ink-dark);
 }
 
@@ -2171,12 +2179,12 @@ html[data-nav-diff='true'] .g-topbar {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(68px, 18.5vw, 290px);
-  line-height: 0.72;
+  line-height: 0.84;
   letter-spacing: -0.06em;
   text-transform: uppercase;
   color: var(--ink-dark);
   user-select: none;
-  transform: translateY(12%);
+  transform: none;
 }
 
 .g-footer-char {
@@ -2230,7 +2238,7 @@ html[data-nav-diff='true'] .g-topbar {
   background: transparent;
   color: var(--ink-dark);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
@@ -2307,7 +2315,7 @@ html[data-nav-diff='true'] .g-topbar {
 .g-project-label {
   margin: 0 0 10px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-dark-muted);

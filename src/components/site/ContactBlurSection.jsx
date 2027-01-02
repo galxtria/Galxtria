@@ -146,31 +146,31 @@ export function ContactBlurSection() {
           <div className="g-contact-veil-glow" aria-hidden="true" />
           <div ref={panelRef} className="g-contact-panel">
             <div className="g-contact-panel-top">
-              <span className="g-contact-tag">Direct Inquiry</span>
-              <span className="g-contact-tag">GMT+8 · Remote Ready</span>
+              <span className="g-contact-tag">Direct inquiry</span>
+              <span className="g-contact-tag">GMT+8 — Remote ready</span>
             </div>
-            <h2 className="g-contact-heading">Get in touch</h2>
+            <h2 className="g-contact-heading">Let&apos;s build together.</h2>
 
             <div className="g-contact-grid">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'flex-start' }}>
                 <p className="g-contact-copy">
                   Open for Frontend Developer collaborations, interactive React products, and 3D WebGL interfaces.
                 </p>
 
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <div className="g-contact-cta-row">
                   <button
                     type="button"
                     className="g-contact-email-btn"
                     onClick={handleCopy}
                     data-cursor="copy"
                   >
-                    <span>{copied ? 'Copied to clipboard' : 'utamapradita5@gmail.com'}</span>
+                    <span>{copied ? 'Email copied' : 'utamapradita5@gmail.com'}</span>
                   </button>
                   <a
                     href="mailto:utamapradita5@gmail.com"
-                    className="g-curved-btn g-curved-btn-ghost"
+                    className="g-contact-mail-link"
                   >
-                    Open Mail ↗
+                    Open mail client ↗
                   </a>
                 </div>
               </div>

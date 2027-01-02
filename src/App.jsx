@@ -122,6 +122,10 @@ export default function App() {
         const cp = -cr.top / maxC
         if (cp >= 0.45 && cr.bottom > yProbe) dark = true
       }
+      const footerEl = document.querySelector('.g-footer')
+      if (footerEl && footerEl.getBoundingClientRect().top <= yProbe + 12) {
+        dark = false
+      }
       setIsNavDark((prev) => (prev === dark ? prev : dark))
     }
     const onScroll = () => {

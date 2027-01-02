@@ -58,9 +58,9 @@ export function ContactsFooter({ onNavigate, onScrollTo }) {
 
         gsap.fromTo(
           '.g-footer-wordmark',
-          { yPercent: 44, opacity: 0.2 },
+          { yPercent: 28, opacity: 0.25 },
           {
-            yPercent: 12,
+            yPercent: 0,
             opacity: 1,
             ease: 'none',
             scrollTrigger: {
@@ -275,7 +275,7 @@ export function ContactsFooter({ onNavigate, onScrollTo }) {
       <div className="g-footer-legal">
         <span>© {new Date().getFullYear()} Galxtria</span>
         <span className="g-footer-clock">
-          {localTime ? `WITA · ${localTime}` : 'Frontend Developer'}
+          {localTime ? `Bali — ${localTime} WITA` : 'Frontend Developer'}
         </span>
       </div>
 

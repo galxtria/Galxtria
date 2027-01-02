@@ -294,7 +294,7 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
               <div>
                 <div className="g-cap-head">
                   <span className="g-cap-index">01</span>
-                  <span className="g-cap-index">PERSISTENCE</span>
+                  <span className="g-cap-index">Persistence</span>
                 </div>
                 <h3 className="g-cap-title">
                   Offline-First React &amp; TypeScript
@@ -334,13 +334,13 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
               <div>
                 <div className="g-cap-head">
                   <span className="g-cap-index">02</span>
-                  <span className="g-cap-index">INTERFACE</span>
+                  <span className="g-cap-index">Interface</span>
                 </div>
                 <h3 className="g-cap-title">
                   Design Systems &amp; Client State
                 </h3>
                 <p className="g-cap-desc">
-                  Scalable Tailwind tokens, reactive Zustand stores, Leaflet interactive maps, and responsive multi-role UI flows.
+                  Scalable Tailwind tokens, reactive Zustand stores, and interactive Leaflet maps built for modular web apps.
                 </p>
               </div>
 
@@ -374,13 +374,13 @@ export function HorizontalCapabilitiesSection({ projects, onNavigate }) {
               <div>
                 <div className="g-cap-head">
                   <span className="g-cap-index">03</span>
-                  <span className="g-cap-index">WEBGL &amp; 3D</span>
+                  <span className="g-cap-index">WebGL &amp; 3D</span>
                 </div>
                 <h3 className="g-cap-title">
                   Three.js Shaders &amp; 3D UI
                 </h3>
                 <p className="g-cap-desc">
-                  Scroll-driven GLB product showcases, GLSL lighting, and Lenis motion engineered so interactive pages stay crisp at 60fps.
+                  Scroll-driven GLB showcases, custom GLSL lighting, and Lenis inertia engineered to stay crisp at 60fps.
                 </p>
               </div>
 
